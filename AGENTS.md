@@ -248,6 +248,22 @@ folder, and its docs must not send a contributor here.
   <folder>` empties one, keeping `bundled/`.
 - `cargo xtask fetch` clones the plugins a repository's tests need into `$CARGO_HOME/mxm-fetch`.
 
+## Memory on Linux
+
+- **Start every heavy job in its own memory-capped scope** (the owner, 2026-11-30): renders, fits,
+  simulations, process pools and `cargo` release builds run as
+  `systemd-run --user --scope --quiet -p MemoryMax=16G -p MemorySwapMax=0 -- <command>`, the cap
+  sized to the job and at most 20G. A job started bare runs in the terminal (herdr) that holds every
+  session, and systemd-oomd kills that whole group under memory pressure: on 2026-11-30 a nylon
+  render (9 workers, about 16G), a guitar3d run (`--jobs 6`, 4 BLAS threads each) and a release
+  build at once took herdr and every agent down. In its own scope, a job over its cap is the only
+  thing killed (exit 137).
+- **Before starting one, check `free -g` and `pgrep -af 'render_nylon|run_takes|guitar-sim|xtask|rustc'`.**
+  Start only when *available* is at least the cap plus 10G, and run one heavy job at a time across
+  all sessions. About 30G is always in use (the Windows VM, the browser, Blender, the sessions).
+- **`--jobs` 4 or fewer, `OPENBLAS_NUM_THREADS=1` inside process pools, and stop your own job when
+  *available* falls under 10G.** Large outputs go to disk, never `/tmp`, which is RAM.
+
 ## Child DOX Index
 
 | Doc | Scope |

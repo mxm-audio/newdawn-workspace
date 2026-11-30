@@ -29,3 +29,6 @@ __pycache__/
 /vm/windows/*.iso
 /vm/windows/state/
 /vm/linux/state/
+
+# The Playwright MCP server's console logs and page snapshots: a tool's scratch.
+/.playwright-mcp/
