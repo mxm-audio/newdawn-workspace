@@ -49,6 +49,7 @@ true in all of them. Each repository has its own `AGENTS.md` chain: read that ne
 | `ops/` | The owner's notes (`notes/todo.md`, `notes/synths.md`) and the split, publishing and move scripts | `mxm-audio/newdawn-ops`, private |
 | `wsl/` | The Linux build environments (WSL) and their scripts | this workspace |
 | `vm/` | The test VMs on Linux (QEMU and KVM), each built by one script: Windows 11 (Microsoft's 90-day evaluation) and Ubuntu 24.04 with GNOME (2026-11-18) | this workspace |
+| `plugin-videos/` | The plugin videos' tool: a Markdown script played on the real plugin in MXM Player, unseen, and recorded; an overlay drawn with Remotion; a timeline for DaVinci Resolve, where the owner records the voiceover (the owner, 2026-12-01); Linux only. The stage it plays on goes up once for a working stretch, the owner told before it goes up and comes down: each flickers their screen | this workspace |
 | `collection-tests/` | Tests across every product: `platform-check/`, every plugin played and looked at in MXM Player on Linux, Windows and macOS from the release archives, only what a change reaches (2026-11-18) | this workspace |
 | `research/` | The research behind the products: the documents read, the recordings the models are fitted to, and what may cross into a public repository; cited as `research:<path>`, never a build dependency. Copyrighted material in it is saved locally only, never committed (the owner, 2026-10-13: "The rule is that copyrighted research material is only saved locally"). **What we learn of other plugins we analyse lives here alone**, never in a public repository or one that goes public (the owner, 2026-11-23: "dont put information about other plugins we analyse into the public repos. That ALL belong in the research repo"); the ARA SDK and how hosts bind ARA are not that ("Info related to ARA is ok"). Out of `archive/` since 2026-10-13 | `maxmcorp/mxm-collection-research`, private |
 | `archive/` | The monorepo (archived on GitHub 2026-10-07; its worktrees' work is on `archive/*` branches); read-only | private |
@@ -289,5 +290,6 @@ folder, and its docs must not send a contributor here.
 | `apps/mxm-tutti-converter/AGENTS.md` | MXM tutti Converter: watching folders and converting through tutti's formats; the plan is ops' `plans/plan-tutti-converter.md` |
 | `wsl/AGENTS.md` | The Linux distros, and how to run a repository's checks in them |
 | `vm/AGENTS.md` | The Windows and Linux test VMs: building them, resetting them to their clean install, serving files to them, driving their desktops |
+| `plugin-videos/AGENTS.md` | The plugin videos' tool: scripts, the unseen stage, the capture and its checks |
 | `collection-tests/platform-check/AGENTS.md` | The platform check: its cases, sequences, captures, the selection of what a change reaches, and its report |
 | `ops/AGENTS.md` | The split, publishing and move scripts |

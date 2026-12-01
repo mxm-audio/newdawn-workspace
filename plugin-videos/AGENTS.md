@@ -1,0 +1,87 @@
+# AGENTS.md — plugin-videos
+
+## Purpose
+
+The plugin videos' tool: voiceover overview videos of every plugin, partly automated (the owner,
+2026-12-01). A script in Markdown names what to say and what to do; the tool plays it on the real
+plugin in MXM Player, unseen, and records the editor and its sound; an overlay drawn with Remotion
+shows what moved (spotlight, value card, direction cue); an FCPXML timeline takes it all into
+DaVinci Resolve, where the owner records the voiceover and finishes the video. The plan is ops'
+`plans/plan-plugin-videos.md` (private); its scripts and style live in ops' `videos/`.
+
+Linux only (Hyprland, Xwayland, XTEST, PipeWire, `systemd-run`), so it lives here beside `vm/` and
+`collection-tests/`, not in mxm-tools, which runs on all three platforms.
+
+## Ownership
+
+- `video.py`: the command line (`timeline`, `stage up|down|status`, `capture`); `voice`, `render`
+  and `resolve` come with the plan's P3 and P4. Its dependencies are pinned in its header: run it
+  with `uv run plugin-videos/video.py …`.
+- `script.py`: the script format, read into beats (its docstring is the reference).
+- `timeline.py`: when each beat and action happens.
+- `stage.py`: the unseen stage: a headless output, a rootful Xwayland in it, a null sink.
+- `capture.py`: one take; `gestures.py`, where the pointer goes for each kind of control;
+  `snapshot.py`, the editor's developer snapshot read by the names a script uses; `x11.py`, the X
+  display and XTEST.
+- `examples/`: trial scripts, public, for checking the tool (`mono-01-trial.md`,
+  `fx-delay-trial.md`). The videos' real scripts are ops'.
+- `tests/`: what needs no display (`python3 -m unittest discover -s plugin-videos/tests`).
+- `NOTES.md`: the measurements behind the rules below.
+
+Nothing here names a private path, the owner's machine or the brand's private material; the
+paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
+
+## Local Contracts
+
+- **Nothing on the owner's screen or speakers.** Every take plays in the stage's private X display
+  on a headless output, its sound on the null sink, and checks before it records that the
+  player's stream (found by its process, as other sessions' players share its node name) is
+  linked to that sink alone.
+- **The stage goes up once for a working stretch, and the owner is told before it goes up and
+  before it comes down** (the owner, 2026-12-01, after "you keep flicking my screen": each output
+  made or removed re-lays out their monitor, which flickers). Never per take, never in a loop.
+  Each change to the outputs is guarded: if the focus leaves the owner's monitor, or its workspace
+  changes during the change, it is given back at once. The output sits at `0x10000`, sharing no
+  edge with the owner's monitor; never workspaces 1 or 2.
+- **A plugin is driven through what its editor says** (`MXM_DEV_SPOTS`, mxm-kit's
+  `docs/plugin-conventions.md`, *What the editor shows*), at `MXM_EDITOR_ZOOM=200`: every action
+  finds its control there, and every drag is checked there after, within two pixels of travel; a
+  miss fails the take and names the script's line. A plugin locked on a kit older than mxm-kit
+  1823bcb has no snapshot and cannot be filmed.
+- **A knob drag starts with a pickup** (`gestures.py`): the press, one 7-point jump the way it
+  goes, then the stroke. egui counts no travel until a press has moved 6 points or been held
+  0.8 s, so a smooth drag lost a distance that depended on its speed; the jump makes it start at
+  once, and the knob counts all of it (NOTES.md).
+- **Memory:** a take is a screen recording, about 2 GB with its player, and runs in its own
+  8 GB scope in `heavy.slice`, the player a capped service there. It refuses to start with less
+  than 18 GB available or a memory stall, reports other sessions' heavy jobs, and stops if the
+  stall passes 20 on two checks running (the workspace's *Memory on Linux*).
+- **The data folder is read, never written:** the take lists `~/.local/share/mxm/` before and
+  after and fails if anything changed.
+- **Look before reporting:** a take ends with `sheet.png`, one frame per action, printed as
+  `LOOK:`; it also fails a take whose script plays but whose recording is silent.
+
+## Work Guidance
+
+- A take's folder is `$MXM_BUILD_ROOT/video/<plugin>/<script>/take/`: `take.mkv`, `log.json`,
+  `timeline.json`, `sheet.png`, the sandbox. The owner's recordings and the finished videos go in
+  `plugin-videos/media/`, which git ignores.
+- An effect's script names its `source:` instrument; pass both bundles with `--plugin` (default:
+  the installed `~/.clap/<name>.clap`).
+- A fresh player has an empty pattern: a script that plays names a `sequence:` (a `.mid`, relative
+  to the script).
+
+## Verification
+
+```bash
+python3 -m unittest discover -s plugin-videos/tests
+uv run plugin-videos/video.py timeline plugin-videos/examples/mono-01-trial.md
+# With the owner told, the stage up:
+uv run plugin-videos/video.py capture plugin-videos/examples/mono-01-trial.md --player <dir> --plugin <mono-01.clap>
+```
+
+Read the take's `sheet.png`; `log.json`'s `failures` must be empty.
+
+## Child DOX Index
+
+None.
