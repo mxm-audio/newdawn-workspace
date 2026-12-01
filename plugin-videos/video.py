@@ -111,11 +111,11 @@ def cmd_render(args):
             "systemd-run", "--user", "--scope", "--quiet", "--slice=heavy.slice",
             "-p", "MemoryMax=8G", "-p", "MemorySwapMax=0", "--",
             sys.executable, str(Path(__file__).resolve()), "render", str(Path(args.script).resolve()),
-            "--take", str(take.resolve()), "--in-scope",
+            "--take", str(take.resolve()), "--in-scope", *(["--overlay-only"] if args.overlay_only else []),
         ]
         raise SystemExit(subprocess.call(argv))
     import render
-    raise SystemExit(render.render(take, note=lambda m: print(m, flush=True)))
+    raise SystemExit(render.render(take, note=lambda m: print(m, flush=True), overlay_only=args.overlay_only))
 
 
 def cmd_preview(args):
@@ -207,6 +207,7 @@ def main():
     p = sub.add_parser("render", help="a take's overlay and camera, through Remotion")
     p.add_argument("script")
     p.add_argument("--take", help="the take's folder; default the script's")
+    p.add_argument("--overlay-only", action="store_true", help="keep the rendered picture; draw the overlay again")
     p.add_argument("--in-scope", action="store_true", help=argparse.SUPPRESS)
     p.set_defaults(run=cmd_render)
     p = sub.add_parser("make", help="voice, capture, render and resolve, the stage up")

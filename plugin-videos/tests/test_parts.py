@@ -22,22 +22,26 @@ tempo: 120
 <!-- A comment
 over two lines. -->
 ## What it is
-> MXM Mono 01 is a monophonic synth for basses and leads.
-- show whole
-- play
+MXM Mono 01 is a monophonic synth for basses and leads.
+
+[show whole] [play]
 
 ## The filter
-- focus card Filter
-> Everything starts with the filter.
-- move to cutoff
-> Turn the cutoff down and the line gets darker.
-- drag cutoff to 0.25 over 2s showing filter response
-- click Note priority cell Retrigger
-- click LFO shape cell 2
-- click Shape option Square
-- drag at 10,20 to 30.5,40 over 1.5s
-- note C3 for 2
-- listen 3s
+[focus card Filter]
+
+Everything starts
+with the filter.
+[move to cutoff]
+
+Turn the cutoff down and the line gets darker.
+[drag cutoff to 0.25 over 2s showing filter response]
+[click Note priority cell Retrigger]
+[click LFO shape cell 2]
+[click Shape option Square]
+[drag at 10,20 to 30.5,40 over 1.5s]
+[note C3 for 2]
+[choose preset Acid line]
+[listen 3s]
 """
 
 
@@ -47,6 +51,8 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(s.meta["plugin"], "mxm-mono-01")
         self.assertEqual(s.meta["tempo"], "120")
         self.assertEqual([b.narration[:10] for b in s.beats], ["MXM Mono 0", "", "Everything", "Turn the c"])
+        self.assertEqual(s.beats[2].narration, "Everything starts with the filter.")   # one passage, wrapped
+        self.assertEqual(next(a for a in s.beats[3].actions if a.verb == "choose_preset").args, {"name": "Acid line"})
         self.assertEqual([a.verb for a in s.beats[0].actions], ["show_whole", "play"])
         self.assertEqual([a.verb for a in s.beats[1].actions], ["focus_card"])
         drag = s.beats[3].actions[0]
@@ -65,11 +71,11 @@ class ScriptTests(unittest.TestCase):
 
     def test_an_unknown_action_or_a_target_off_the_range_names_its_line(self):
         with self.assertRaisesRegex(script.ScriptError, "line 4"):
-            script.parse("---\nplugin: x\n---\n- twist cutoff\n")
+            script.parse("---\nplugin: x\n---\n[twist cutoff]\n")
         with self.assertRaisesRegex(script.ScriptError, "0 to 1"):
-            script.parse("---\nplugin: x\n---\n- drag cutoff to 1.5 over 2s\n")
+            script.parse("---\nplugin: x\n---\n[drag cutoff to 1.5 over 2s]\n")
         with self.assertRaisesRegex(script.ScriptError, "plugin"):
-            script.parse("---\ntitle: x\n---\n- play\n")
+            script.parse("---\ntitle: x\n---\n[play]\n")
 
     def test_names_compare_without_words_or_case(self):
         self.assertEqual(script.plain("Filter response"), script.plain("FilterResponse"))

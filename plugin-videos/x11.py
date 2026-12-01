@@ -94,9 +94,17 @@ class Display:
         xtest.fake_input(self.d, X.KeyRelease, code)
         self.d.sync()
 
+    def chord(self, modifier: str, name: str):
+        """A key with a modifier held: `chord("Control_L", "a")`."""
+        mod = self.d.keysym_to_keycode(XK.string_to_keysym(modifier))
+        xtest.fake_input(self.d, X.KeyPress, mod)
+        self.key(name)
+        xtest.fake_input(self.d, X.KeyRelease, mod)
+        self.d.sync()
+
     def type(self, text: str):
         for ch in text:
-            name = {" ": "space", "-": "minus", ".": "period", "'": "apostrophe"}.get(ch, ch)
+            name = {" ": "space", "-": "minus", ".": "period", "'": "apostrophe", ",": "comma"}.get(ch, ch)
             shifted = ch.isupper()
             if shifted:
                 shift = self.d.keysym_to_keycode(XK.string_to_keysym("Shift_L"))

@@ -10,26 +10,30 @@ tempo: 120
 a segmented cell, a vertical fader, a toggle, the sound and the camera's marks. -->
 
 ## The sound
-> A bass line, through the plugin as it opens.
-- show whole
-- play
+A bass line, through the plugin as it opens.
+[show whole]
+[play]
 
 ## The filter
-- focus card Filter
-> The cutoff closes the filter.
-- move to cutoff
-- drag cutoff to 0.35 over 2s showing filter response
-> And opens it again.
-- drag cutoff to 0.8 over 1.5s showing filter response
+[focus card Filter]
+
+The cutoff closes the filter.
+[move to cutoff]
+[drag cutoff to 0.35 over 2s showing filter response]
+
+And opens it again.
+[drag cutoff to 0.8 over 1.5s showing filter response]
 
 ## The rest
-> The mixer's saw fader.
-- move to Saw
-- drag Saw to 0.4 over 1.2s
-> Retrigger, then legato again.
-- click Note priority cell Retrigger
-- click Note priority cell Legato
-> The LFO follows the tempo.
-- click lfosync
-- listen 2s
-- stop
+The mixer's saw fader.
+[move to Saw]
+[drag Saw to 0.4 over 1.2s]
+
+Retrigger, then legato again.
+[click Note priority cell Retrigger]
+[click Note priority cell Legato]
+
+The LFO follows the tempo.
+[click lfosync]
+[listen 2s]
+[stop]

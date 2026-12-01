@@ -441,6 +441,8 @@ class Take:
             self.cli("off", args["key"])
         elif verb == "preset":
             self.load_preset(args["name"])
+        elif verb == "choose_preset":
+            entry.update(self.choose_preset(x, snap, args["name"], a))
 
         elif verb == "show_card":
             card, page = snapshot.card(snap, args["card"])
@@ -462,6 +464,41 @@ class Take:
         if rest > 0:
             time.sleep(rest)
         return entry
+
+    def choose_preset(self, x, snap, name: str, a) -> dict:
+        """The preset chosen as a person would: the name in the app bar clicked, the browser
+        opening with the keyboard in its search, the name typed, Enter (which loads the first
+        match and closes); checked by the name the button shows after."""
+        button = snapshot.preset_button(snap)
+        before = button.get("label", "")
+        p = self.editor.pixel(gestures.centre(button["rect"]))
+        self.glide_to(x, p, 0.3)
+        self.press_release(x, p)
+        clicked = time.time()
+        # Open once its Close button is on screen: its search field, empty, has no name to find.
+        snapshot.wait(self.spots, lambda s: any(w["role"] == "Button" and w.get("label") == "Close" for w in s.get("widgets") or []),
+                      timeout=3, after=clicked)
+        time.sleep(0.25)
+        # The search keeps what was typed the last time: select it, so the name replaces it.
+        x.chord("Control_L", "a")
+        x.key("BackSpace")
+        time.sleep(0.1)
+        for ch in name:
+            x.type(ch)
+            time.sleep(timeline.TYPING - 0.03)
+        time.sleep(0.35)
+        x.key("Return")
+        done = time.time()
+        try:
+            after = snapshot.wait(self.spots, lambda s: scripts.plain(snapshot.preset_button(s).get("label", "")) == scripts.plain(name),
+                                  timeout=3, after=done)
+        except TimeoutError:
+            shown = snapshot.preset_button(snapshot.read(self.spots)).get("label")
+            self.fail(f"line {a.line}: the preset reads {shown!r}, asked {name!r}")
+            after = snapshot.read(self.spots)
+        button_after = snapshot.preset_button(after)
+        return {"widget": "preset", "rect": button["rect"], "before": {"reading": before},
+                "after": {"reading": button_after.get("label", "")}}
 
     @staticmethod
     def option(snap, label):
@@ -532,7 +569,7 @@ class Take:
         if video is None:
             return None
         start = float(video["start_time"])
-        picks = [a for a in self.log["actions"] if a["verb"] in ("move", "drag", "click", "drag_at", "show_card", "preset", "play")]
+        picks = [a for a in self.log["actions"] if a["verb"] in ("move", "drag", "click", "drag_at", "show_card", "preset", "choose_preset", "play")]
         frames = []
         folder = self.out / "sheet"
         folder.mkdir(exist_ok=True)
@@ -564,7 +601,7 @@ class Take:
         self.out.mkdir(parents=True, exist_ok=True)
         try:
             return self.play()
-        except (TakeFailed, NoStage) as failed:
+        except (TakeFailed, NoStage, TimeoutError, snapshot.NotFound) as failed:
             self.fail(str(failed))
             return 1
         finally:
@@ -585,6 +622,10 @@ class Take:
             x.move(x.size[0] - 20, x.size[1] - 20)   # off the editor until the first action
             preset = self.meta.get("preset", "Init")
             self.load_preset(preset)
+            if self.source and "source_preset" in self.meta:
+                file = factory_preset(plugin_id(self.source), self.meta["source_preset"])
+                self.cli("preset", file)
+                self.say(f"the source's preset {file.name}")
             if "sequence" in self.meta:
                 self.cli("loadseq", self.sequence(self.meta["sequence"]))
             if "tempo" in self.meta:

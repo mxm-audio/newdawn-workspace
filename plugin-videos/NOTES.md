@@ -96,3 +96,15 @@ Spike scripts outside git, in `$MXM_BUILD_ROOT/video/p0/`.
   by hand and applied by the script. Whether Resolve reads FCPXML volume keyframes was found in no
   source; the owner's import tells.
 
+## P5: the first videos (2026-12-01)
+
+- **The browser's search field, empty, has no name or value**, so the snapshot leaves it out; the
+  take knows the browser is open by its Close button. **The search keeps the last text typed**:
+  the second `choose preset` typed "Rubber bass" after "Acid line" and matched nothing; the take
+  now selects the old text (Ctrl+A, BackSpace) first.
+- **A 102 s picture was killed at 8 GB** after about 6 minutes, where the 22 s trial peaked at
+  5.3 GB: one Remotion process's memory grows with the frames it renders. Rendered in pieces of
+  900 frames, each a fresh process, and joined with ffmpeg's concat, copying.
+- **Tooltips:** a pointer resting on a control after an action brings up its description (Saw's,
+  Cutoff from LFO's); whether the videos keep them is the owner's call.
+

@@ -81,6 +81,10 @@ const ValueCard: React.FC<{ card: Card; alpha: number; v: View; t: number; p: Pr
   const arrow = card.way === "up" ? "↑" : card.way === "down" ? "↓" : "";
   const w = 430;
   const h = 220;
+  // The value and the name shrink to fit the card: Inter's letters average about 0.56 em.
+  const longest = Math.max(card.from.length, ...card.readings.map(([, r]) => r.length), 1);
+  const valueSize = Math.min(72, Math.floor((w - 70) / (0.56 * longest)));
+  const nameSize = Math.min(34, Math.floor((w - 72) / (0.56 * Math.max(card.name.length, 1))));
   const fromRight = x > ring[2];
   const lx0 = fromRight ? x : x + w;
   const ly0 = y + h / 2;
@@ -109,15 +113,15 @@ const ValueCard: React.FC<{ card: Card; alpha: number; v: View; t: number; p: Pr
         }}
       >
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 8, background: p.style.accent }} />
-        <div style={{ position: "absolute", left: 36, top: 22, fontSize: 34, fontWeight: 600, color: "#ebeef3" }}>
+        <div style={{ position: "absolute", left: 36, top: 22, fontSize: nameSize, fontWeight: 600, color: "#ebeef3", whiteSpace: "nowrap" }}>
           {card.name}
         </div>
         <div
           style={{
             position: "absolute",
             left: 34,
-            top: 66,
-            fontSize: 72,
+            top: 66 + (72 - valueSize) / 2,
+            fontSize: valueSize,
             fontWeight: 600,
             color: p.style.accent,
             whiteSpace: "nowrap",

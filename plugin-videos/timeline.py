@@ -15,6 +15,8 @@ CLICK = 0.5
 SHOW_CARD = 0.8
 CAMERA = 0.8
 PRESET = 0.8
+CHOOSE = 1.6
+TYPING = 0.07
 SOUND = 0.1
 GAP = 0.6
 LEAD = 1.0          # before the first beat: the recording settles
@@ -72,6 +74,9 @@ def action_seconds(action, tempo: float) -> float:
         return CAMERA
     if verb == "preset":
         return PRESET
+    if verb == "choose_preset":
+        # The click, the name typed letter by letter, Enter, the browser closing.
+        return CHOOSE + TYPING * len(args["name"])
     if verb == "note":
         return args.get("beats", 1.0) * 60.0 / tempo
     if verb in ("play", "stop"):

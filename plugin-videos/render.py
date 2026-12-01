@@ -142,6 +142,16 @@ def props(take: Path, source_name: str) -> dict:
             stop = t0 + beat["start"] + beat["duration"] if beat else end + 3
             texts.append({"start": t(start), "end": t(stop), "text": a["args"]["text"], "kind": verb})
 
+        if verb == "choose_preset":
+            # The browser opens from the app bar: the whole editor in view while it is used.
+            camera.append({"t": round(max(t(last_end), t(start) - MOVE) if last_end else t(start) - MOVE, 4),
+                           "seconds": MOVE, **fit((0, 0, W, H), WHOLE)})
+            ring = px(a["rect"], ppp)
+            spots.append({"start": t(start) - 0.1, "end": t(end) + LINGER, "rect": ring})
+            cards.append({"start": t(start), "end": t(end) + CARD_LINGER, "name": "Preset",
+                          "from": a["before"]["reading"], "way": "",
+                          "readings": [[t(end) - 0.3, a["after"]["reading"]]], "ring": ring})
+            last_end = end
         if verb in ("move", "drag", "click") and "rect" in a:
             key = a.get("control")
             ring = px(column(snap, key, a["rect"]) if key else a["rect"], ppp)
@@ -205,7 +215,7 @@ def run(cmd, **kw):
     subprocess.run(cmd, check=True, **kw)
 
 
-def render(take: Path, note=print) -> int:
+def render(take: Path, note=print, overlay_only: bool = False) -> int:
     take = Path(take)
     out = take.parent / "render"
     public = out / "public"
@@ -232,13 +242,16 @@ def render(take: Path, note=print) -> int:
     # size itself on a share of the machine's memory, outgrew the scope's 6 GB (2026-12-01).
     common = ["--props", str(out / "props.json"), "--public-dir", str(public), "--concurrency", "2",
               "--offthreadvideo-cache-size-in-bytes", str(500_000_000), "--log", "warn"]
-    note("rendering the picture")
-    run(["npx", "remotion", "render", "src/index.tsx", "Picture", str(out / "picture.mp4"),
-         "--codec", "h264", "--crf", "16", *common], cwd=OVERLAY)
+    if overlay_only and (out / "picture.mp4").exists():
+        note("the picture kept as it is")
+    else:
+        note("rendering the picture")
+        chunked(out, "Picture", out / "picture.mp4", p["frames"],
+                ["--codec", "h264", "--crf", "16", *common], note)
     note("rendering the overlay")
-    run(["npx", "remotion", "render", "src/index.tsx", "Overlay", str(out / "overlay.mov"),
-         "--codec", "prores", "--prores-profile", "4444", "--pixel-format", "yuva444p10le",
-         "--image-format", "png", *common], cwd=OVERLAY)
+    chunked(out, "Overlay", out / "overlay.mov", p["frames"],
+            ["--codec", "prores", "--prores-profile", "4444", "--pixel-format", "yuva444p10le",
+             "--image-format", "png", *common], note)
 
     preview(take.parent, note)
     sheet = contact_sheet(out, p)
@@ -286,6 +299,30 @@ def preview(video: Path, note=print) -> Path:
          "-map", "[v]", "-map", audio, "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "20",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out / "preview.mp4")])
     return out / "preview.mp4"
+
+
+CHUNK = 900   # frames a Remotion process renders before a fresh one takes over
+
+
+def chunked(out: Path, composition: str, target: Path, frames: int, options: list, note=print):
+    """`composition` rendered in pieces of `CHUNK` frames, each by a fresh Remotion process, joined
+    without encoding again. Its memory grew with the length rendered: a 102 s picture was killed
+    at 8 GB, where a 22 s one peaked at 5.3 (2026-12-01); a piece stays at a short render's."""
+    folder = out / "chunks"
+    folder.mkdir(exist_ok=True)
+    pieces = []
+    for first in range(0, frames, CHUNK):
+        last = min(first + CHUNK, frames) - 1
+        piece = folder / f"{composition}-{first:06d}{target.suffix}"
+        run(["npx", "remotion", "render", "src/index.tsx", composition, str(piece),
+             f"--frames={first}-{last}", *options], cwd=OVERLAY)
+        pieces.append(piece)
+        note(f"  {composition} frames {first}-{last} of {frames}")
+    listing = folder / f"{composition}.txt"
+    listing.write_text("".join(f"file '{p}'\n" for p in pieces))
+    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", str(target)])
+    for p in pieces:
+        p.unlink()
 
 
 def contact_sheet(out: Path, p: dict) -> Path:

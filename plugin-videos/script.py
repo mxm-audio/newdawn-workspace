@@ -1,18 +1,28 @@
-"""A video's script: Markdown the owner edits, read into beats.
+"""A video's script: plain text the owner edits, read into beats.
 
-Front matter between `---` lines (`key: value`, `#` starts a comment), then sections (`## Title`),
-narration lines (`> text`) and actions (`- action`). Each narration line begins a beat; the
-actions under it belong to that beat. Actions before a section's first line make a beat of their
-own, with no narration.
+The owner's form (2026-12-01: "the most compact way to write scripts, and good for text
+editors"): **a plain line is spoken; a line in square brackets is what happens on camera.**
 
-The actions, every one a line of plain words (the plan's *Script format*):
+    MXM Mono 01 is a monophonic synthesizer
+    for basses and leads.
+
+    [show whole] [play]
+
+Lines of text that follow each other are one passage, so a sentence can be wrapped anywhere; a
+blank line, a section or an action ends it. Each passage begins a beat, and the actions after it
+belong to that beat; actions before a section's first passage make a beat of their own. Front
+matter between `---` lines (`key: value`, `#` starts a comment), sections (`## Title`) and
+comments (`<!-- … -->`) as in Markdown. A line of actions may hold several, `[a] [b]`.
+
+The actions, inside the brackets:
 
     move to <control>
     drag <control> to <0-1> over <s> [showing <display>]
     drag <control> by <+-x> over <s> [showing <display>]
     click <control> [cell <n|label>] [option <label>]
     drag at <x,y> to <x,y> over <s>          (editor points, for a drawn surface)
-    play [<sequence>] | stop | note <key> [for <beats>] | preset <name>
+    play [<sequence>] | stop | note <key> [for <beats>]
+    preset <name>          (loaded at once)  | choose preset <name>  (through the editor's browser)
     focus card <title> | focus <control> | show whole | show card <title>
     callout "<text>" | title "<text>" | listen <s> | wait <s>
 
@@ -62,6 +72,7 @@ PATTERNS = [
     ("play", r"^play(?: (?P<sequence>.+))?$"),
     ("stop", r"^stop$"),
     ("note", rf"^note (?P<key>\S+)(?: for (?P<beats>{NUMBER}))?$"),
+    ("choose_preset", r"^choose preset (?P<name>.+)$"),
     ("preset", r"^preset (?P<name>.+)$"),
     ("focus_card", r"^focus card (?P<card>.+)$"),
     ("show_card", r"^show card (?P<card>.+)$"),
@@ -74,6 +85,8 @@ PATTERNS = [
 ]
 COMPILED = [(verb, re.compile(pattern, re.IGNORECASE)) for verb, pattern in PATTERNS]
 FLOATS = {"amount", "seconds", "beats", "x0", "y0", "x1", "y1"}
+BRACKET = re.compile(r"\[([^\[\]]*)\]")
+ACTIONS = re.compile(r"(?:\[[^\[\]]*\]\s*)+")
 
 
 def parse_action(text: str, line: int) -> Action:
@@ -123,7 +136,8 @@ def parse(text: str, path: Path = Path("script.md")) -> Script:
 
     beats = []
     section = ""
-    current = None
+    current = None      # the beat actions join
+    passage = None      # the beat whose text is still being written
     comment = False
     for index in range(start, len(lines)):
         number = index + 1
@@ -131,24 +145,31 @@ def parse(text: str, path: Path = Path("script.md")) -> Script:
         stripped = raw.strip()
         if comment or stripped.startswith("<!--"):
             comment = "-->" not in stripped
+            passage = None
             continue
         if not stripped:
+            passage = None
             continue
         if stripped.startswith("## "):
             section = stripped[3:].strip()
-            current = None
-        elif stripped.startswith(">"):
-            current = Beat(section, stripped[1:].strip(), [], number)
-            beats.append(current)
-        elif stripped.startswith("- "):
+            current = passage = None
+        elif stripped.startswith("#"):
+            passage = None
+        elif stripped.startswith("["):
+            actions = ACTIONS.fullmatch(stripped)
+            if not actions:
+                raise ScriptError(f"line {number}: an action is a whole line of [bracketed] actions: {raw!r}")
             if current is None:
                 current = Beat(section, "", [], number)
                 beats.append(current)
-            current.actions.append(parse_action(stripped[2:].strip(), number))
-        elif stripped.startswith("#"):
-            continue
+            for text in BRACKET.findall(stripped):
+                current.actions.append(parse_action(text.strip(), number))
+            passage = None
+        elif passage is not None:
+            passage.narration += " " + stripped
         else:
-            raise ScriptError(f"line {number}: neither a section, a line (`>`) nor an action (`-`): {raw!r}")
+            passage = current = Beat(section, stripped, [], number)
+            beats.append(current)
     if not beats:
         raise ScriptError("the script has no beats")
     return Script(path, meta, beats)

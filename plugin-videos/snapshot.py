@@ -82,6 +82,22 @@ def leaf(snap: dict, name: str) -> dict:
     raise NotFound(f"no display {name!r}; the leaves are {[l['key'] for l in snap.get('leaves') or []]}")
 
 
+def preset_button(snap: dict) -> dict:
+    """The app bar's preset name, a button between its ‹ and ›; its label is the preset loaded
+    (`No preset` at Init)."""
+    widgets = snap.get("widgets") or []
+    try:
+        left = next(w for w in widgets if w["role"] == "Button" and w.get("label") == "‹")
+        right = next(w for w in widgets if w["role"] == "Button" and w.get("label") == "›")
+    except StopIteration:
+        raise NotFound("no preset buttons (‹ ›) on screen")
+    for w in widgets:
+        r = w["rect"]
+        if w["role"] == "Button" and r[0] >= left["rect"][2] - 1 and r[2] <= right["rect"][0] + 1 and abs(r[1] - left["rect"][1]) < 4:
+            return w
+    raise NotFound("no preset name between ‹ and ›")
+
+
 def values(snap: dict) -> dict:
     """Every control's value and reading, by key: what the take logs as the editor changes."""
     return {

@@ -21,7 +21,11 @@ Linux only (Hyprland, Xwayland, XTEST, PipeWire, `systemd-run`), so it lives her
   header), so a capture never loads onnxruntime: `samples` for choosing a voice, `script` for a
   script's lines, each cached by a hash of model, voice, speed and text, with `voice.json`
   giving each line's length.
-- `script.py`: the script format, read into beats (its docstring is the reference).
+- `script.py`: the script format, read into beats (its docstring is the reference). **A plain line
+  is spoken; a line in square brackets is what happens on camera** (the owner's form,
+  2026-12-01: "the most compact way to write scripts, and good for text editors"); lines of text
+  that follow each other are one passage, a blank line ends it; front matter, `##` sections and
+  comments as in Markdown.
 - `timeline.py`: when each beat and action happens.
 - `stage.py`: the unseen stage: a headless output, a rootful Xwayland in it, a null sink.
 - `capture.py`: one take; `gestures.py`, where the pointer goes for each kind of control;
@@ -91,8 +95,9 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   (the approved style frame's scale), and goes to a control's card by itself when an action's
   control is out of the frame. The value card goes on the backdrop beside the spotlight where
   there is room, else over the dimmed editor away from it.
-- **A render runs in an 8 GB scope** with Remotion's frame cache held to 500 MB: left to size
-  itself it outgrew a 6 GB cap on a 23 s take (NOTES.md).
+- **A render runs in an 8 GB scope, in pieces of 900 frames**, each a fresh Remotion process,
+  joined without encoding again, its frame cache held to 500 MB: one process's memory grew with
+  the length it rendered (NOTES.md).
 - **Remotion's licence** is free for individuals and companies of up to three people; a larger
   company needs its company licence.
 - **Look before reporting:** a take ends with `sheet.png`, one frame per action, printed as
@@ -107,8 +112,12 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   `video.py preview` remakes it without rendering again)
   and `<script>.fcpxml`. Speak the lines before the take, so the take runs to their timing. The owner's recordings and the finished videos go in
   `plugin-videos/media/`, which git ignores.
-- An effect's script names its `source:` instrument; pass both bundles with `--plugin` (default:
-  the installed `~/.clap/<name>.clap`).
+- An effect's script names its `source:` instrument and, if it likes, its `source_preset:`; pass
+  both bundles with `--plugin` (default: the installed `~/.clap/<name>.clap`).
+- `[choose preset <name>]` picks a preset as a person would, through the editor's browser: the
+  name in the app bar clicked, the old search text selected and typed over, Enter (which loads the
+  first match and closes), checked by the name the bar shows after. `[preset <name>]` loads one at
+  once, unseen. The render pulls the camera back to the whole editor for the browser.
 - A fresh player has an empty pattern: a script that plays names a `sequence:` (a `.mid`, relative
   to the script).
 
