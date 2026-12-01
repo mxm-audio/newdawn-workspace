@@ -68,15 +68,15 @@ its pictures are compared by eye where the sizes differ.
 - **Loads in the software-drawn Linux VM can take over 10 seconds**, the time `mxm-cli` waits for an
   answer; with the Windows VM booting and a build on every core beside it, every load after the
   first failed. A late answer is now waited out and the dump read.
-- **Open: MXM Player stopped answering when the Linux VM's screen grew under an editor GNOME had
-  maximised** (MXM Para 07's: GNOME maximises a window nearly as big as its screen, and the screen
-  was 2536×688 for a moment). Its main thread ran a core flat out for minutes. A tester's small
-  laptop screen maximises an editor the same way. The release build is stripped, so its stack has
-  no names yet. **Reproduced on a steady 2560×1440 screen on 2026-12-01**: MXM Thanks EG, the
-  effect source, loads at once (`load` answers, `dump` shows it running), GNOME maximises its
-  editor, and from then the player's main thread runs about 1.5 cores and answers nothing for
-  minutes; the players at `b8e7804` and `1be7a7d` alike. MXM Thanks EG's own cases fail on Linux
-  until it's fixed; the effect cases no longer pass through it.
+- **MXM Player stopped answering under an editor GNOME had maximised** (MXM Para 07's on
+  2026-11-18, when the screen was 2536×688 for a moment; MXM Thanks EG's on 2026-12-01, when the
+  VM's screen was half as wide, two VMs tiled on one workspace). A maximised editor covers the
+  player, the compositor stops drawing it, and the player's servicing (the CLI with it) ran only
+  inside a frame: minimised, it answered at once. **Fixed in the player** (mxm-player `1168fd2`):
+  while a redraw is withheld its logic runs anyway, through eframe's path for an occluded window;
+  on the VM, the editor maximised over it, every `dump` answered in 0.07 s. A tester's small
+  laptop screen maximises an editor the same way. Its released 0.1.0 predates the fix, as it
+  predates the check's verbs: the check runs a player built from `main` (`build_player.py`).
 - **Open: on the Windows VM's 1280×800 screen MXM Mono 01's editor opened 781 pixels high, switched
   to tab pages and drew one narrow column, the rest of the window empty.** A small laptop's screen
   would do the same.
