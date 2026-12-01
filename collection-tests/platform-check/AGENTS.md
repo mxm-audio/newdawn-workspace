@@ -15,6 +15,12 @@ picture on its own and against the same case on the reference platform.
 - `cases.json`: the fixed set. Every plugin, two factory presets of different categories, each
   played by one of `sequences/`; an effect is played by `effect_source` through it, and the source
   dry is a case of its own, so an effect that changes nothing shows.
+- `source/` and `build_source.py`: **the effect source is the check's own plugin, never a
+  product** (the owner, 2026-12-01: "Thanks EG is just a plugin. Fix that!"), so an effect's case
+  depends on no instrument of the collection. `dk.mxm.check.source`, MIT, sharing no code with the
+  collection: each note its first four harmonics and a noise burst, no editor, no parameters, a
+  state of one version line. `build_source.py` builds it per platform and packs it as a release
+  archive, with `source.json` its manifest entry, for `run --source`.
 - `sequences/make.py` writes `sequences/*.mid`, written as MXM Player writes one, so it loads with
   nothing lost: run it after changing it, and commit both.
 - `check.py`: `run <target>` drives one target; `report` checks and draws every target's results.
@@ -58,8 +64,10 @@ picture on its own and against the same case on the reference platform.
 ## Work Guidance
 
 ```bash
+python3 collection-tests/platform-check/build_source.py --out <folder> [--windows]   # once per platform
 python3 collection-tests/platform-check/check.py run linux-vm \
-    --release target-shared/release/linux-x64 --player <mxm-player-…-linux-x64.tar.gz> [--dry-run]
+    --release target-shared/release/linux-x64 --player <mxm-player-…-linux-x64.tar.gz> \
+    --source <folder> [--dry-run]
 python3 collection-tests/platform-check/check.py report      # then read every LOOK
 ```
 
@@ -73,7 +81,8 @@ python3 collection-tests/platform-check/check.py report      # then read every L
   it. The run installs Microsoft's Visual C++ runtime when it's missing, and refuses a screen it
   can't set.
 - **The Mac**: its player archive is built there (`packaging/package.py` in a copy of the player's
-  checkout) and its `mxm-input` must have `windows` (`vm/mac/mac.sh install`).
+  checkout), and its source (`build_source.py`, a `.clap` bundle signed ad hoc); its `mxm-input`
+  must have `windows` (`vm/mac/mac.sh install`).
 - `build_player.py` makes the Linux and Windows player archives from a checkout not released yet.
 - A crash restarts the player and marks the case failed; the run goes on.
 - Read every sheet the report prints before saying anything about a run (the workspace's *Look

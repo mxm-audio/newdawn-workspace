@@ -21,9 +21,18 @@ The reasoning behind [AGENTS.md](AGENTS.md), and what its first runs found.
 - **Only what a change reaches** (the owner, 2026-11-18): the fingerprint of each stored result is
   the case, its sequence, the plugin's archive, the player's, and the target's environment and
   screen. A library change reaches the plugins relocked onto it, each a new archive.
-- **The effect source** is MXM Thanks EG's tine keys on `source.mid`: loud enough to cross a
-  compressor's threshold. MXM Poly 06's pluck was first, at −42 dB RMS, and both of MXM FX Curve's
-  compressor presets left it as it was.
+- **The effect source is the check's own plugin** (`source/`; the owner, 2026-12-01: "Thanks EG
+  is just a plugin. Fix that!"): a product's fault fails that product's cases alone. MXM Thanks EG
+  played it before, and once its editor hung the player on Linux (below), every effect case failed
+  with it. **Loud enough to cross a compressor's threshold**: MXM Poly 06's pluck, at −42 dB RMS,
+  was too quiet for both of MXM FX Curve's compressor presets. The source on `source.mid` reads
+  −22.9 dB RMS over the render's four bars, two of them left for the tails, and peaks at −4.6 dB
+  (Linux VM, 2026-12-01): its held level close to its attack's, since four voices peaking together
+  set the ceiling.
+- **MXM Player's export sends its notes as MIDI, whatever the source's note port prefers**
+  (`sequencer/export.rs`, 2026-12-01): an instrument offering CLAP notes alone exports silence,
+  every sample zero, while it plays live. The source accepts MIDI too; the player's export is still
+  to be fixed (the live path speaks the port's own dialect).
 
 ## The screens (2026-11-18)
 
@@ -66,8 +75,8 @@ its pictures are compared by eye where the sizes differ.
   no names yet. **Reproduced on a steady 2560×1440 screen on 2026-12-01**: MXM Thanks EG, the
   effect source, loads at once (`load` answers, `dump` shows it running), GNOME maximises its
   editor, and from then the player's main thread runs about 1.5 cores and answers nothing for
-  minutes; the players at `b8e7804` and `1be7a7d` alike. Every effect case fails on Linux until
-  it's fixed (mxm-fx-bucket-verb's two, that day).
+  minutes; the players at `b8e7804` and `1be7a7d` alike. MXM Thanks EG's own cases fail on Linux
+  until it's fixed; the effect cases no longer pass through it.
 - **Open: on the Windows VM's 1280×800 screen MXM Mono 01's editor opened 781 pixels high, switched
   to tab pages and drew one narrow column, the rest of the window empty.** A small laptop's screen
   would do the same.

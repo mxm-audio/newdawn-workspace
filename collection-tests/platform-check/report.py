@@ -225,7 +225,9 @@ def main(args):
             picture, shot = editor_shot(case, out / t / "shots")
             entry["picture"] = str(picture) if picture else None
             entry["points"] = [shot["width"], shot["height"]] if shot else None
+            # The check's own source has no editor: its case is heard, not looked at.
             entry["picture_problems"] = (check_picture(picture) if picture
+                                         else [] if name == SOURCE_CASE and not case.get("shot_error")
                                          else [case.get("shot_error") or "no window was captured"])
             row["targets"][t] = entry
         rows.append(row)

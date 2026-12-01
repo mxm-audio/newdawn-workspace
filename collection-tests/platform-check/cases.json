@@ -2,9 +2,9 @@
   "_comment": "The platform check's fixed set (AGENTS.md): every plugin, two of its factory presets (each a different category, by file name in its presets folder), each played by one of sequences/. `bars` is the sequence's length in the render, its last bar or two left empty for the release and the tails. An effect is played by `effect_source` through it, which also plays dry as the case `effect-source`; a preset of null is the effect as it opens.",
   "tempo": 120,
   "effect_source": {
-    "_comment": "Loud enough for a compressor's threshold, with fast attacks and a held chord: it plays every effect, and dry it is the case `effect-source`. MXM Poly 06's pluck was too quiet (-42 dB RMS): both compressor presets left it as it was (2026-11-18).",
-    "plugin": "mxm-thanks-eg",
-    "preset": "tine-keys.json",
+    "_comment": "The check's own plugin (source/, build_source.py), a plugin of no product, so an effect's case depends on no instrument of the collection (the owner, 2026-12-01: \"Thanks EG is just a plugin. Fix that!\"). Its first four harmonics and a noise burst per note, no editor: fast attacks and a held chord, loud enough for a compressor's threshold. It plays every effect, and dry it is the case `effect-source`.",
+    "plugin": "mxm-check-source",
+    "preset": null,
     "sequence": "source.mid",
     "bars": 4
   },

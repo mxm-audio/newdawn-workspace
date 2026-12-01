@@ -578,7 +578,8 @@ def run_case(player, case, products, spec, local):
         source = spec["effect_source"]
         if not player.source_ready:
             load_plugin(player, products[source["plugin"]])
-            player.ask(f"preset {factory_file(target, products[source['plugin']], source['preset'])}")
+            if source.get("preset"):
+                player.ask(f"preset {factory_file(target, products[source['plugin']], source['preset'])}")
             time.sleep(SETTLE)
             player.source_windows = {window_key(s) for s in target.shoot("effect-source")}
             player.source_ready = True
@@ -675,6 +676,14 @@ def cmd_run(args):
     if manifest["platform"] != target.platform:
         raise SystemExit(f"{release} is {manifest['platform']}'s release, not {target.platform}'s")
     by_name = {p["name"]: p for p in manifest["products"] if p["kind"] == "plugin"}
+    # The effect source is the check's own plugin (`source/`, `build_source.py`), never a product.
+    source_name = spec["effect_source"]["plugin"]
+    if args.source:
+        folder = Path(args.source)
+        entry = json.loads((folder / "source.json").read_text())
+        if not entry["file"].endswith(f"-{target.platform}.zip"):
+            raise SystemExit(f"{folder}'s source is {entry['file']}, not {target.platform}'s")
+        by_name[entry["name"]] = {**entry, "path": str(folder / entry["file"])}
     player_sha = sha256(args.player)
     local = Path(args.out) / target.name
     local.mkdir(parents=True, exist_ok=True)
@@ -694,7 +703,10 @@ def cmd_run(args):
         return
     wanted = {c["plugin"] for c, _ in chosen}
     if any(c["kind"] == "effect" for c, _ in chosen):
-        wanted.add(spec["effect_source"]["plugin"])
+        if source_name not in by_name:
+            raise SystemExit(f"effect cases need the source: `python3 build_source.py --out <folder>`, "
+                             f"then --source <folder>")
+        wanted.add(source_name)
     products = {name: by_name[name] for name in sorted(wanted)}
     log(f"{target.name}: {len(chosen)} of {len(cases)} cases, {len(products)} plugins; "
         f"not in the release: {missing or 'none'}")
@@ -705,7 +717,8 @@ def cmd_run(args):
 
     target.clean()
     log("copying the release")
-    target.put([release / p["file"] for p in products.values()] + [Path(args.player)], target.join(target.root, "in"))
+    target.put([Path(p["path"]) if "path" in p else release / p["file"] for p in products.values()]
+               + [Path(args.player)], target.join(target.root, "in"))
     target.put([HERE / "sequences", HERE / "capture"], target.root)
     log("unpacking")
     target.install(list(products.values()), None, Path(args.player))
@@ -780,6 +793,8 @@ def main(argv=None):
     run.add_argument("--out", default=os.path.join(os.environ.get("MXM_BUILD_ROOT", str(WORKSPACE / "target-shared")),
                                                    "platform-check"),
                      help="where every target's results are kept between runs (default: below MXM_BUILD_ROOT)")
+    run.add_argument("--source", help="the folder `build_source.py` wrote for this platform: the check's own "
+                     "source plugin, which every effect case plays through")
     run.add_argument("--only", nargs="*", help="these plugins' cases alone")
     run.add_argument("--keep", action="store_true", help="leave the player running")
     run.add_argument("--all", action="store_true", help="every case, changed or not")
