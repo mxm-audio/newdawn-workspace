@@ -89,4 +89,10 @@ Spike scripts outside git, in `$MXM_BUILD_ROOT/video/p0/`.
   overlay connected above it, the plugin's sound and the draft lines below, a marker at each beat.
   Its import into Resolve is the owner's to try (nothing of this tool opens a window on their
   screen).
+- **Ducking in Resolve** (the owner's two rulings, 2026-12-01): Resolve's scripting API (21.2,
+  `/opt/resolve/Developer/Scripting`) adds effects to a clip only (`TimelineItem.AddEffect`), and
+  the Ducker is a track effect keyed from another track; it applies a saved Fairlight preset
+  (`Project.ApplyFairlightPresetToCurrentTimeline`) but cannot make one. Hence the preset made once
+  by hand and applied by the script. Whether Resolve reads FCPXML volume keyframes was found in no
+  source; the owner's import tells.
 

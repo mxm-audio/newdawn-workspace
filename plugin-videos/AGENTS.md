@@ -31,7 +31,8 @@ Linux only (Hyprland, Xwayland, XTEST, PipeWire, `systemd-run`), so it lives her
   Remotion project (React; its packages pinned in `package.json`, `node_modules/` ignored, headless
   Chrome downloaded into it by `npx remotion browser ensure`): `Picture` (the take, the camera
   moved) and `Overlay` (spotlight, value card, direction cue, ripples, cursor, text; transparent).
-- `resolve.py`: the FCPXML timeline DaVinci Resolve imports.
+- `resolve.py`: the FCPXML timeline DaVinci Resolve imports, in its two ducked forms;
+  `resolve_import.py`, the Resolve script that imports one and applies the Ducker's preset.
 - `examples/`: trial scripts, public, for checking the tool (`mono-01-trial.md`,
   `fx-delay-trial.md`). The videos' real scripts are ops'.
 - `tests/`: what needs no display (`python3 -m unittest discover -s plugin-videos/tests`).
@@ -72,10 +73,18 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   owner's recording moves the timing and nothing else. Kokoro runs here, nothing leaves the
   machine; its model files are downloaded once into `$MXM_BUILD_ROOT/video/cache/kokoro/`.
 - **The plugin's sound ducks under the voice, in the Resolve timeline as in the preview** (the
-  owner, 2026-12-01: "You must remember to use ducking on resolve for this"): `resolve.py` writes
-  volume keyframes on the plugin's clip, 10 dB down under every line. A timeline without them is
-  not ready. Resolve's own Ducker (a Fairlight track effect keyed from the voice track) would
-  follow the owner's recordings wherever they fall, but no timeline file carries it.
+  owner, 2026-12-01: "You must remember to use ducking on resolve for this", and "add the Ducker
+  in Resolve too"), two ways, never both on one timeline:
+  - `<script>.fcpxml`, for File > Import > Timeline: volume keyframes on the plugin's clip, 10 dB
+    down under every draft line;
+  - `<script>.ducker.fcpxml`, no keyframes, for the Resolve script **MXM plugin video**
+    (`resolve_import.py`, put in Workspace > Scripts > Edit by `video.py resolve
+    --install-script`): it imports the newest such timeline, names the tracks (A1 plugin sound,
+    A2 draft voice, A3 voice for the owner's recordings) and applies the Fairlight preset "MXM
+    plugin video", which carries Resolve's Ducker on A1 keyed from A2 and A3, so the plugin dips
+    under the owner's own lines wherever they fall. The preset is made once, in Resolve's
+    interface (no API makes one); without it the script prints how.
+  A timeline handed over undecked is not ready.
 - **The picture and the overlay are two tracks**, never one burned in: the overlay sits over the
   picture in Resolve, to be switched off or nudged. Both run on one camera, from the props.
 - **The camera fits a card by its width, its top in view, never past 0.85 of the 200 % capture**

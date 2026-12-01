@@ -198,5 +198,53 @@ class DuckTests(unittest.TestCase):
         self.assertEqual(len(resolve.duck_spans([(2.0, 1.0), (5.0, 1.0)])), 2)
 
 
+class ResolveScriptTests(unittest.TestCase):
+    """`resolve_import.run` against a stand-in for Resolve's API: the calls it makes, in order."""
+
+    class Timeline:
+        def __init__(self):
+            self.tracks = ["", ""]
+        def GetTrackCount(self, kind): return len(self.tracks)
+        def SetTrackName(self, kind, i, name): self.tracks[i - 1] = name; return True
+        def GetTrackName(self, kind, i): return self.tracks[i - 1]
+        def AddTrack(self, kind, sub): self.tracks.append(""); return True
+
+    def resolve(self, presets):
+        test = self
+        timeline = self.Timeline()
+        applied = []
+        class Pool:
+            def ImportTimelineFromFile(self, path, options): test.imported = (path, options); return timeline
+        class Project:
+            def GetMediaPool(self): return Pool()
+            def SetCurrentTimeline(self, t): return True
+            def ApplyFairlightPresetToCurrentTimeline(self, name): applied.append(name); return True
+        class Manager:
+            def GetCurrentProject(self): return Project()
+        class Resolve:
+            def GetProjectManager(self): return Manager()
+            def GetFairlightPresets(self): return presets
+        return Resolve(), timeline, applied
+
+    def test_it_imports_the_newest_ducker_timeline_names_the_tracks_and_applies_the_preset(self):
+        import tempfile, time, resolve_import
+        with tempfile.TemporaryDirectory() as videos:
+            for n, name in enumerate(["a", "b"]):
+                folder = Path(videos) / "mxm-x" / name
+                folder.mkdir(parents=True)
+                (folder / f"{name}.ducker.fcpxml").write_text("<fcpxml/>")
+                (folder / f"{name}.fcpxml").write_text("<fcpxml/>")
+                time.sleep(0.02)
+            resolve_import.VIDEOS = videos
+            r, timeline, applied = self.resolve([resolve_import.PRESET])
+            self.assertTrue(resolve_import.run(r))
+            self.assertTrue(self.imported[0].endswith("b.ducker.fcpxml"))
+            self.assertEqual(timeline.tracks, ["plugin sound", "draft voice", "voice"])
+            self.assertEqual(applied, [resolve_import.PRESET])
+            r, timeline, applied = self.resolve([])
+            self.assertFalse(resolve_import.run(r))   # no preset yet: the steps are printed
+            self.assertEqual(applied, [])
+
+
 if __name__ == "__main__":
     unittest.main()

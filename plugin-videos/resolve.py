@@ -47,6 +47,19 @@ def wav_shape(path: Path):
         return w.getnchannels(), w.getframerate()
 
 
+SCRIPTS = Path.home() / ".local" / "share" / "DaVinciResolve" / "Fusion" / "Scripts" / "Edit"
+
+
+def install_script(videos: Path) -> Path:
+    """Puts `resolve_import.py` in the user's Resolve scripts (Workspace > Scripts > Edit), its
+    folder of videos filled in. Resolve lists it from its next start."""
+    text = (Path(__file__).resolve().parent / "resolve_import.py").read_text(encoding="utf-8")
+    SCRIPTS.mkdir(parents=True, exist_ok=True)
+    out = SCRIPTS / "MXM plugin video.py"
+    out.write_text(text.replace("@VIDEOS@", str(videos)), encoding="utf-8")
+    return out
+
+
 def duck_spans(lines: list) -> list:
     """The spans the plugin ducks over, (start, end) seconds, each line's own widened by the ramps
     and those that touch merged."""
@@ -75,8 +88,11 @@ def duck_keyframes(lines: list) -> list:
     return out
 
 
-def timeline(script_path: Path, video: Path) -> Path:
-    """Writes `<video>/<script>.fcpxml` from the video's take, render and voice; returns its path."""
+def timeline(script_path: Path, video: Path, keyframes: bool = True) -> Path:
+    """Writes `<video>/<script>.fcpxml` from the video's take, render and voice, the plugin ducked
+    by volume keyframes; or with `keyframes=False`, `<script>.ducker.fcpxml`, for the Resolve
+    script (`resolve_import.py`) whose Fairlight preset ducks it with Resolve's Ducker instead,
+    never both. Returns its path."""
     s = scripts.load(script_path)
     take, render, voice = video / "take", video / "render", video / "voice"
     log = json.loads((take / "log.json").read_text())
@@ -136,10 +152,10 @@ def timeline(script_path: Path, video: Path) -> Path:
     # The plugin's sound, ducked under every line by its own volume keyframes (clip time = the
     # picture's, the clip starting at 0).
     keys = "".join(f'<keyframe time="{rt(f)}" value="{db:g}dB"/>' for f, db in duck_keyframes(said))
+    duck = f'<adjust-volume><param name="amount"><keyframeAnimation>{keys}</keyframeAnimation></param></adjust-volume>'
     clips.insert(1,
         f'<asset-clip ref="audio" lane="-1" name="plugin sound" offset="0s" start="0s" duration="{rt(min(na, n))}">'
-        f'<adjust-volume><param name="amount"><keyframeAnimation>{keys}</keyframeAnimation></param></adjust-volume>'
-        f'</asset-clip>'
+        f'{duck if keyframes else ""}</asset-clip>'
     )
 
     title = s.meta.get("title", s.meta["plugin"])
@@ -167,6 +183,6 @@ def timeline(script_path: Path, video: Path) -> Path:
         "</fcpxml>",
         "",
     ])
-    out = video / f"{Path(script_path).stem}.fcpxml"
+    out = video / f"{Path(script_path).stem}{'' if keyframes else '.ducker'}.fcpxml"
     out.write_text(xml, encoding="utf-8")
     return out

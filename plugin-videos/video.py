@@ -127,9 +127,17 @@ def cmd_preview(args):
 
 def cmd_resolve(args):
     import resolve
+    if args.install_script:
+        print(f"in Resolve's Workspace > Scripts > Edit from its next start: {resolve.install_script(stage_folder().parent)}")
+        return
+    if not args.script:
+        raise SystemExit("resolve: a script, or --install-script")
     s = scripts.load(args.script)
-    out = resolve.timeline(Path(args.script), video_folder(Path(args.script), s.meta["plugin"]))
-    print(f"for DaVinci Resolve (File > Import > Timeline): {out}")
+    folder = video_folder(Path(args.script), s.meta["plugin"])
+    plain = resolve.timeline(Path(args.script), folder)
+    ducker = resolve.timeline(Path(args.script), folder, keyframes=False)
+    print(f"for File > Import > Timeline, ducked by keyframes: {plain}")
+    print(f"for Workspace > Scripts > Edit > MXM plugin video, ducked by Resolve's Ducker: {ducker}")
 
 
 def cmd_make(args):
@@ -210,7 +218,8 @@ def main():
     p.add_argument("script")
     p.set_defaults(run=cmd_preview)
     p = sub.add_parser("resolve", help="the video's FCPXML timeline for DaVinci Resolve")
-    p.add_argument("script")
+    p.add_argument("script", nargs="?")
+    p.add_argument("--install-script", action="store_true", help="put the MXM plugin video script in Resolve's Scripts menu")
     p.set_defaults(run=cmd_resolve)
     p = sub.add_parser("stage", help="the unseen stage takes play on: up for a stretch, then down")
     p.add_argument("what", choices=["up", "down", "status"])
