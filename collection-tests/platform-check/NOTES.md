@@ -75,8 +75,8 @@ its pictures are compared by eye where the sizes differ.
   inside a frame: minimised, it answered at once. **Fixed in the player** (mxm-player `1168fd2`):
   while a redraw is withheld its logic runs anyway, through eframe's path for an occluded window;
   on the VM, the editor maximised over it, every `dump` answered in 0.07 s. A tester's small
-  laptop screen maximises an editor the same way. Its released 0.1.0 predates the fix, as it
-  predates the check's verbs: the check runs a player built from `main` (`build_player.py`).
+  laptop screen maximises an editor the same way. Out to the beta testers in 0.1.1 (2026-12-01),
+  which has the check's verbs too, so the check runs the released player.
 - **Open: on the Windows VM's 1280×800 screen MXM Mono 01's editor opened 781 pixels high, switched
   to tab pages and drew one narrow column, the rest of the window empty.** A small laptop's screen
   would do the same.
@@ -103,3 +103,12 @@ The merged player (mxm-player's `platform-check` branch on `e520d1d`), the relea
   The report's "left as it was" is now a pass-through only, the residual under −60 dB.
 - **The Mac: not run.** Its screen was locked, and the player there takes no command while it is;
   then it left the network. A run needs the owner at it, the screen unlocked.
+
+## MXM Player 0.1.1 (2026-12-01)
+
+The release candidate's player on the release archives of the day, every case run again on each
+target since the player changed, the Mac's first full run: **51 cases on each of the three, none
+failed.** Every render alike on all three, 0.0 dB in level and in every band; every Windows picture
+within 0.9 of 255 of Linux's where the editors opened at one size (MXM Classic Verb's still 68
+points taller on Linux). On the Mac's 1440×900 points most editors page themselves in tabs, and MXM
+FX Bucket Verb's Room panel runs past the window's bottom edge, its Diffusion row cut.
