@@ -112,4 +112,5 @@ failed.** Every render alike on all three, 0.0 dB in level and in every band; ev
 within 0.9 of 255 of Linux's where the editors opened at one size (MXM Classic Verb's still 68
 points taller on Linux). On the Mac's 1440×900 points most editors page themselves in tabs, and MXM
 FX Bucket Verb's Room panel runs past the window's bottom edge, its Diffusion row cut: fixed in
-mxm-fx-bucket-verb `b0caa5a` (Room widens on a split page), for its next release.
+mxm-fx-bucket-verb `b0caa5a` (Room widens on a split page). Its 0.1.1 ran both cases on all three
+the same day, none failed, the Room card whole on the Mac, its routes two a line.
