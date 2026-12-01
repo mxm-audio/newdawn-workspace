@@ -1,0 +1,15 @@
+{
+  "name": "plugin-videos-overlay",
+  "private": true,
+  "description": "The plugin videos' overlay and camera, drawn with Remotion from a take's log (plugin-videos/AGENTS.md).",
+  "license": "MIT",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.544",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "remotion": "4.0.544"
+  }
+}

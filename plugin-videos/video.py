@@ -7,13 +7,16 @@
     uv run plugin-videos/video.py timeline <script.md>
     uv run plugin-videos/video.py voice --samples | voice <script.md> [--voice <name>]
     uv run plugin-videos/video.py stage up|down|status
+    uv run plugin-videos/video.py render <script.md> | resolve <script.md>
+    uv run plugin-videos/video.py make <script.md> --player <dir> [--plugin <bundle>]…
     uv run plugin-videos/video.py capture <script.md> --player <dir> [--plugin <bundle>]… [--out <dir>]
 
 `timeline` prints when each beat and action happens, with no display. `stage up` makes the unseen
 stage for a working stretch and `stage down` removes it: **each flickers the owner's screen once,
 so tell them before either** (their ruling, 2026-12-01). `capture` plays the script on the real
 plugin on that stage and records it (`capture.py`). `voice` speaks a script's lines as a draft
-(`voice.py`), which then time its beats. `render` and `resolve` follow in the plan's P4.
+(`voice.py`), which then time its beats. `render` draws the take's camera and overlay with Remotion
+(`render.py`, `overlay/`); `resolve` writes the timeline DaVinci Resolve imports (`resolve.py`).
 """
 import argparse
 import os
@@ -94,6 +97,51 @@ def cmd_voice(args):
     raise SystemExit(subprocess.call(argv))
 
 
+def cmd_render(args):
+    """The take's overlay and camera (`render.py`), headless Chrome in a capped scope."""
+    import capture
+    s = scripts.load(args.script)
+    take = Path(args.take) if args.take else default_out(Path(args.script), s.meta["plugin"])
+    if not (take / "log.json").exists():
+        raise SystemExit(f"no take in {take}: capture first")
+    if not args.in_scope:
+        if (why := capture.memory_ok(cap_gb=8)) is not None:
+            raise SystemExit(f"not now: {why}")
+        argv = [
+            "systemd-run", "--user", "--scope", "--quiet", "--slice=heavy.slice",
+            "-p", "MemoryMax=8G", "-p", "MemorySwapMax=0", "--",
+            sys.executable, str(Path(__file__).resolve()), "render", str(Path(args.script).resolve()),
+            "--take", str(take.resolve()), "--in-scope",
+        ]
+        raise SystemExit(subprocess.call(argv))
+    import render
+    raise SystemExit(render.render(take, note=lambda m: print(m, flush=True)))
+
+
+def cmd_resolve(args):
+    import resolve
+    s = scripts.load(args.script)
+    out = resolve.timeline(Path(args.script), video_folder(Path(args.script), s.meta["plugin"]))
+    print(f"for DaVinci Resolve (File > Import > Timeline): {out}")
+
+
+def cmd_make(args):
+    """voice, capture, render, resolve: the whole video, the stage already up."""
+    me = [sys.executable, str(Path(__file__).resolve())]
+    script = str(Path(args.script).resolve())
+    steps = [
+        ["voice", script],
+        ["capture", script, "--player", args.player, *[a for p in args.plugin for a in ("--plugin", p)]],
+        ["render", script],
+        ["resolve", script],
+    ]
+    for step in steps:
+        print(f"== {step[0]}", flush=True)
+        code = subprocess.call(me + step)
+        if code:
+            raise SystemExit(f"{step[0]} failed ({code}); the steps after it were not run")
+
+
 def cmd_capture(args):
     import capture
     s = scripts.load(args.script)
@@ -141,6 +189,19 @@ def main():
     p.add_argument("--samples", action="store_true")
     p.add_argument("--voice", help="a Kokoro voice; default the script's `voice:`, else am_michael")
     p.set_defaults(run=cmd_voice)
+    p = sub.add_parser("render", help="a take's overlay and camera, through Remotion")
+    p.add_argument("script")
+    p.add_argument("--take", help="the take's folder; default the script's")
+    p.add_argument("--in-scope", action="store_true", help=argparse.SUPPRESS)
+    p.set_defaults(run=cmd_render)
+    p = sub.add_parser("make", help="voice, capture, render and resolve, the stage up")
+    p.add_argument("script")
+    p.add_argument("--player", required=True)
+    p.add_argument("--plugin", action="append", default=[])
+    p.set_defaults(run=cmd_make)
+    p = sub.add_parser("resolve", help="the video's FCPXML timeline for DaVinci Resolve")
+    p.add_argument("script")
+    p.set_defaults(run=cmd_resolve)
     p = sub.add_parser("stage", help="the unseen stage takes play on: up for a stretch, then down")
     p.add_argument("what", choices=["up", "down", "status"])
     p.set_defaults(run=cmd_stage)

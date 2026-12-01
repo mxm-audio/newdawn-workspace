@@ -66,3 +66,27 @@ Spike scripts outside git, in `$MXM_BUILD_ROOT/video/p0/`.
 - **Six samples** (af_heart, af_bella, am_michael, am_fenrir, bf_emma, bm_george), 7–9 s each,
   peaks −6 to −1 dB, in `$MXM_BUILD_ROOT/video/voice-samples/`; four threads, under a minute.
 - **The owner chose voice 3, `am_michael`** (American, a man), for every draft (2026-12-01).
+
+## P4: the overlay and the timeline (2026-12-01)
+
+- **Remotion 4.0.544** (16 Nov; the newest was a day old, not taken), React 19.2.9; headless
+  Chrome (102 MB) downloaded into `overlay/node_modules/.remotion/`. npm held back esbuild's
+  install script; its Linux binary comes as a package of its own and works without it.
+- **The first render was killed at frame 215** by its own 6 GB scope: Remotion's cache of decoded
+  video frames (16 MB each at 2326 × 1680) sizes itself on the machine's memory. Held to 1 GB it
+  peaked at 5.6 GB, to 500 MB in an 8 GB scope at 5.3 GB; 1315 frames of each track in about
+  2 min 40 s at concurrency 2.
+- **The camera at first fitted a card's height**: the cards run the editor's whole height, so the
+  UI showed at about 1.26 × its size against the style frame's 1.5 ×. Fitted by its width, top in
+  view, it shows at 1.7 ×.
+- **A control out of the frame** (Note priority, in the LFO card, while the camera framed Filter)
+  left its card's leader line running off the edge; the camera now goes to its card first.
+- **A value card shows the reading it started from until the control moves**, and a toggle reads
+  On or Off.
+- **Sizes for the 23 s trial:** `picture.mp4` 1.5 MB (H.264, CRF 16, mostly still), `overlay.mov`
+  160 MB (ProRes 4444 with alpha, about 58 Mb/s), so about 1.3 GB of overlay for three minutes.
+- **The timeline:** FCPXML 1.9, every time a whole number of frames at 60; the picture with the
+  overlay connected above it, the plugin's sound and the draft lines below, a marker at each beat.
+  Its import into Resolve is the owner's to try (nothing of this tool opens a window on their
+  screen).
+

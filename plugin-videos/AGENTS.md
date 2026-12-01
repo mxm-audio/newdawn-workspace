@@ -14,8 +14,8 @@ Linux only (Hyprland, Xwayland, XTEST, PipeWire, `systemd-run`), so it lives her
 
 ## Ownership
 
-- `video.py`: the command line (`timeline`, `voice`, `stage up|down|status`, `capture`); `render`
-  and `resolve` come with the plan's P4. Its dependencies are pinned in its header: run it with
+- `video.py`: the command line (`timeline`, `voice`, `stage up|down|status`, `capture`, `render`,
+  `resolve`, and `make`, the four in turn). Its dependencies are pinned in its header: run it with
   `uv run plugin-videos/video.py …`.
 - `voice.py`: the draft voice, Kokoro-82M through kokoro-onnx, in its own pinned environment (its
   header), so a capture never loads onnxruntime: `samples` for choosing a voice, `script` for a
@@ -27,6 +27,11 @@ Linux only (Hyprland, Xwayland, XTEST, PipeWire, `systemd-run`), so it lives her
 - `capture.py`: one take; `gestures.py`, where the pointer goes for each kind of control;
   `snapshot.py`, the editor's developer snapshot read by the names a script uses; `x11.py`, the X
   display and XTEST.
+- `render.py`: a take's camera and overlay, as props for `overlay/`, rendered there; `overlay/`, the
+  Remotion project (React; its packages pinned in `package.json`, `node_modules/` ignored, headless
+  Chrome downloaded into it by `npx remotion browser ensure`): `Picture` (the take, the camera
+  moved) and `Overlay` (spotlight, value card, direction cue, ripples, cursor, text; transparent).
+- `resolve.py`: the FCPXML timeline DaVinci Resolve imports.
 - `examples/`: trial scripts, public, for checking the tool (`mono-01-trial.md`,
   `fx-delay-trial.md`). The videos' real scripts are ops'.
 - `tests/`: what needs no display (`python3 -m unittest discover -s plugin-videos/tests`).
@@ -66,13 +71,25 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   2026-12-01). The draft speaks as Kokoro's `am_michael`, the owner's pick of six ("voice 3"). Spoken lines time their beats (`timeline.load_voiced`), so a new line or the
   owner's recording moves the timing and nothing else. Kokoro runs here, nothing leaves the
   machine; its model files are downloaded once into `$MXM_BUILD_ROOT/video/cache/kokoro/`.
+- **The picture and the overlay are two tracks**, never one burned in: the overlay sits over the
+  picture in Resolve, to be switched off or nudged. Both run on one camera, from the props.
+- **The camera fits a card by its width, its top in view, never past 0.85 of the 200 % capture**
+  (the approved style frame's scale), and goes to a control's card by itself when an action's
+  control is out of the frame. The value card goes on the backdrop beside the spotlight where
+  there is room, else over the dimmed editor away from it.
+- **A render runs in an 8 GB scope** with Remotion's frame cache held to 500 MB: left to size
+  itself it outgrew a 6 GB cap on a 23 s take (NOTES.md).
+- **Remotion's licence** is free for individuals and companies of up to three people; a larger
+  company needs its company licence.
 - **Look before reporting:** a take ends with `sheet.png`, one frame per action, printed as
   `LOOK:`; it also fails a take whose script plays but whose recording is silent.
 
 ## Work Guidance
 
 - A video's folder is `$MXM_BUILD_ROOT/video/<plugin>/<script>/`: `voice/` (the draft lines and
-  `voice.json`) and `take/` (`take.mkv`, `log.json`, `timeline.json`, `sheet.png`, the sandbox). The owner's recordings and the finished videos go in
+  `voice.json`), `take/` (`take.mkv`, `log.json`, `timeline.json`, `sheet.png`, the sandbox),
+  `render/` (`picture.mp4`, `overlay.mov`, `audio.wav`, `preview.mp4`, `sheet.png`, the props)
+  and `<script>.fcpxml`. Speak the lines before the take, so the take runs to their timing. The owner's recordings and the finished videos go in
   `plugin-videos/media/`, which git ignores.
 - An effect's script names its `source:` instrument; pass both bundles with `--plugin` (default:
   the installed `~/.clap/<name>.clap`).
