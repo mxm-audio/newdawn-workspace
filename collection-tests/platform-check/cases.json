@@ -49,6 +49,8 @@
     { "plugin": "mxm-classic-verb", "preset": "lush-hall.json" },
     { "plugin": "mxm-folded-spring", "preset": "short-tank.json" },
     { "plugin": "mxm-folded-spring", "preset": "long-tank.json" },
+    { "plugin": "mxm-fx-bucket-verb", "preset": "hall.json" },
+    { "plugin": "mxm-fx-bucket-verb", "preset": "bucket-room.json" },
     { "plugin": "mxm-fx-convolution", "preset": null },
     { "plugin": "mxm-fx-curve", "preset": "vocal-leveler.json" },
     { "plugin": "mxm-fx-curve", "preset": "punch-compressor.json" },
