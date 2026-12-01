@@ -88,7 +88,9 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
 
 - A video's folder is `$MXM_BUILD_ROOT/video/<plugin>/<script>/`: `voice/` (the draft lines and
   `voice.json`), `take/` (`take.mkv`, `log.json`, `timeline.json`, `sheet.png`, the sandbox),
-  `render/` (`picture.mp4`, `overlay.mov`, `audio.wav`, `preview.mp4`, `sheet.png`, the props)
+  `render/` (`picture.mp4`, `overlay.mov`, `audio.wav`, the props, `sheet.png`, and
+  `preview.mp4`: everything with the draft voice, the plugin dipping under each line;
+  `video.py preview` remakes it without rendering again)
   and `<script>.fcpxml`. Speak the lines before the take, so the take runs to their timing. The owner's recordings and the finished videos go in
   `plugin-videos/media/`, which git ignores.
 - An effect's script names its `source:` instrument; pass both bundles with `--plugin` (default:

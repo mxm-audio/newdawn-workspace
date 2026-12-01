@@ -118,6 +118,13 @@ def cmd_render(args):
     raise SystemExit(render.render(take, note=lambda m: print(m, flush=True)))
 
 
+def cmd_preview(args):
+    import render
+    s = scripts.load(args.script)
+    out = render.preview(video_folder(Path(args.script), s.meta["plugin"]), note=lambda m: print(m, flush=True))
+    print(f"watch: {out}")
+
+
 def cmd_resolve(args):
     import resolve
     s = scripts.load(args.script)
@@ -199,6 +206,9 @@ def main():
     p.add_argument("--player", required=True)
     p.add_argument("--plugin", action="append", default=[])
     p.set_defaults(run=cmd_make)
+    p = sub.add_parser("preview", help="the rendered video with its draft voice, for watching (no re-render)")
+    p.add_argument("script")
+    p.set_defaults(run=cmd_preview)
     p = sub.add_parser("resolve", help="the video's FCPXML timeline for DaVinci Resolve")
     p.add_argument("script")
     p.set_defaults(run=cmd_resolve)

@@ -6,7 +6,7 @@ Out, in the video's `render/` folder beside `take/`:
   on the same camera, transparent (ProRes 4444 with alpha), so in Resolve it sits on its own
   track, to be switched off or nudged;
 - `audio.wav`: the plugin's sound, on the picture's clock;
-- `preview.mp4`: the three together, for looking; `sheet.png`, a frame from each moment the
+- `preview.mp4`: all of it with the draft voice, the plugin dipping under each line, for watching; `sheet.png`, a frame from each moment the
   overlay shows something (printed as `LOOK:`).
 
 Every time in the props is seconds from the picture's first frame: the take's log keeps the wall
@@ -240,14 +240,52 @@ def render(take: Path, note=print) -> int:
          "--codec", "prores", "--prores-profile", "4444", "--pixel-format", "yuva444p10le",
          "--image-format", "png", *common], cwd=OVERLAY)
 
-    note("the preview: picture, overlay and sound together")
-    run(["ffmpeg", "-v", "error", "-y", "-i", str(out / "picture.mp4"), "-i", str(out / "overlay.mov"),
-         "-i", str(out / "audio.wav"), "-filter_complex", "[0:v][1:v]overlay=format=auto[v]",
-         "-map", "[v]", "-map", "2:a", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "20",
-         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out / "preview.mp4")])
+    preview(take.parent, note)
     sheet = contact_sheet(out, p)
     print(f"LOOK: {sheet}")
     return 0
+
+
+def voice_lines(video: Path) -> list:
+    """Each spoken draft line and when it starts on the picture's clock: at its beat, as the take
+    ran its timeline from `t0`."""
+    voice = video / "voice" / "voice.json"
+    if not voice.exists():
+        return []
+    log = json.loads((video / "take" / "log.json").read_text())
+    zero = float(next(s for s in log["streams"] if s["codec_type"] == "video")["start_time"])
+    at = {b["narration"]: log["t0"] + b["start"] - zero for b in log["timeline"] if b["narration"]}
+    lines = json.loads(voice.read_text())["lines"]
+    return [(round(at[l["text"]], 3), video / "voice" / l["file"]) for l in lines if l["text"] in at]
+
+
+def preview(video: Path, note=print) -> Path:
+    """Picture, overlay, the plugin's sound and the draft voice together, the plugin dipping under
+    each line: for watching, never the video (that is finished in Resolve)."""
+    out = video / "render"
+    lines = voice_lines(video)
+    inputs = ["-i", str(out / "picture.mp4"), "-i", str(out / "overlay.mov"), "-i", str(out / "audio.wav")]
+    graph = ["[0:v][1:v]overlay=format=auto[v]"]
+    if lines:
+        for _, wav in lines:
+            inputs += ["-i", str(wav)]
+        delayed = []
+        for i, (at, _) in enumerate(lines):
+            ms = max(0, round(at * 1000))
+            graph.append(f"[{3 + i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}:all=1[l{i}]")
+            delayed.append(f"[l{i}]")
+        graph.append(f"{''.join(delayed)}amix=inputs={len(lines)}:normalize=0,apad,asplit=2[voice][key]")
+        graph.append("[2:a]aresample=48000,aformat=channel_layouts=stereo[plugin]")
+        graph.append("[plugin][key]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=350:makeup=1[ducked]")
+        graph.append("[ducked][voice]amix=inputs=2:normalize=0:duration=first[a]")
+        audio = "[a]"
+    else:
+        audio = "2:a"
+    note(f"the preview: picture, overlay, the plugin's sound and {len(lines)} draft line(s)")
+    run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(graph),
+         "-map", "[v]", "-map", audio, "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "20",
+         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out / "preview.mp4")])
+    return out / "preview.mp4"
 
 
 def contact_sheet(out: Path, p: dict) -> Path:
