@@ -31,8 +31,8 @@ The reasoning behind [AGENTS.md](AGENTS.md), and what its first runs found.
   set the ceiling.
 - **MXM Player's export sends its notes as MIDI, whatever the source's note port prefers**
   (`sequencer/export.rs`, 2026-12-01): an instrument offering CLAP notes alone exports silence,
-  every sample zero, while it plays live. The source accepts MIDI too; the player's export is still
-  to be fixed (the live path speaks the port's own dialect).
+  every sample zero, while it plays live. The source accepts MIDI too. The export stays as it is
+  (the owner, 2026-12-01: "No dont fix it"): every MXM instrument reads MIDI as well.
 
 ## The screens (2026-11-18)
 
