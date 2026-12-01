@@ -6,6 +6,11 @@ On it, all on the picture's clock (seconds from its first frame):
 - A1 the plugin's sound (`render/audio.wav`);
 - A2 the draft voice, each line at its beat (`voice/*.wav`), for pacing, muted once the owner has
   spoken;
+- **the plugin's sound ducked under every line** (the owner, 2026-12-01: "You must remember to use
+  ducking on resolve for this"): volume keyframes on its clip, `DUCK_DB` down over `DUCK_DOWN`
+  before each line and back over `DUCK_UP` after it, so the timeline is ducked the moment it is
+  imported. Resolve's own Ducker (a Fairlight track effect keyed from the voice track) follows
+  the owner's recordings wherever they fall, but a timeline file cannot carry it;
 - a marker at each beat carrying its section and line, which the owner reads from as they record.
 
 FCPXML 1.9, whose times are rational seconds: every time here is a whole number of frames at 60.
@@ -18,6 +23,9 @@ from xml.sax.saxutils import quoteattr
 import script as scripts
 
 FPS = 60
+DUCK_DB = -10.0     # the plugin's sound under a line
+DUCK_DOWN = 0.15    # seconds to duck before a line starts
+DUCK_UP = 0.35      # seconds to come back after it ends
 
 
 def frames(seconds: float) -> int:
@@ -37,6 +45,34 @@ def wav_seconds(path: Path) -> float:
 def wav_shape(path: Path):
     with wave.open(str(path)) as w:
         return w.getnchannels(), w.getframerate()
+
+
+def duck_spans(lines: list) -> list:
+    """The spans the plugin ducks over, (start, end) seconds, each line's own widened by the ramps
+    and those that touch merged."""
+    spans = []
+    for at, seconds in sorted(lines):
+        a, b = at - DUCK_DOWN, at + seconds + DUCK_UP
+        if spans and a <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], b))
+        else:
+            spans.append((a, b))
+    return spans
+
+
+def duck_keyframes(lines: list) -> list:
+    """The plugin clip's volume keyframes, (frame, dB): level, down by the line, level after."""
+    keys = [(0, 0.0)]
+    for a, b in duck_spans(lines):
+        keys += [(frames(max(0.0, a)), 0.0), (frames(max(0.0, a + DUCK_DOWN)), DUCK_DB),
+                 (frames(b - DUCK_UP), DUCK_DB), (frames(b), 0.0)]
+    out = []
+    for f, db in keys:
+        if out and f <= out[-1][0]:
+            out[-1] = (out[-1][0], db) if f == out[-1][0] else out[-1]
+            continue
+        out.append((f, db))
+    return out
 
 
 def timeline(script_path: Path, video: Path) -> Path:
@@ -72,9 +108,8 @@ def timeline(script_path: Path, video: Path) -> Path:
     if (voice / "voice.json").exists():
         spoken = {line["text"]: line for line in json.loads((voice / "voice.json").read_text())["lines"]}
 
-    clips, markers = [], []
+    clips, markers, said = [], [], []
     clips.append(f'<asset-clip ref="overlay" lane="1" name="overlay" offset="0s" start="0s" duration="{rt(n)}"/>')
-    clips.append(f'<asset-clip ref="audio" lane="-1" name="plugin sound" offset="0s" start="0s" duration="{rt(min(na, n))}"/>')
     for i, beat in enumerate(s.beats):
         at = beat_at.get(beat.line)
         if at is None or not beat.narration:
@@ -96,6 +131,16 @@ def timeline(script_path: Path, video: Path) -> Path:
                 f'<asset-clip ref="v{i}" lane="-2" name={quoteattr("draft: " + beat.narration[:60])} '
                 f'offset="{rt(frames(at))}" start="0s" duration="{rt(d)}"/>'
             )
+            said.append((at, line["seconds"]))
+
+    # The plugin's sound, ducked under every line by its own volume keyframes (clip time = the
+    # picture's, the clip starting at 0).
+    keys = "".join(f'<keyframe time="{rt(f)}" value="{db:g}dB"/>' for f, db in duck_keyframes(said))
+    clips.insert(1,
+        f'<asset-clip ref="audio" lane="-1" name="plugin sound" offset="0s" start="0s" duration="{rt(min(na, n))}">'
+        f'<adjust-volume><param name="amount"><keyframeAnimation>{keys}</keyframeAnimation></param></adjust-volume>'
+        f'</asset-clip>'
+    )
 
     title = s.meta.get("title", s.meta["plugin"])
     xml = "\n".join([

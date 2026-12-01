@@ -71,6 +71,11 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   2026-12-01). The draft speaks as Kokoro's `am_michael`, the owner's pick of six ("voice 3"). Spoken lines time their beats (`timeline.load_voiced`), so a new line or the
   owner's recording moves the timing and nothing else. Kokoro runs here, nothing leaves the
   machine; its model files are downloaded once into `$MXM_BUILD_ROOT/video/cache/kokoro/`.
+- **The plugin's sound ducks under the voice, in the Resolve timeline as in the preview** (the
+  owner, 2026-12-01: "You must remember to use ducking on resolve for this"): `resolve.py` writes
+  volume keyframes on the plugin's clip, 10 dB down under every line. A timeline without them is
+  not ready. Resolve's own Ducker (a Fairlight track effect keyed from the voice track) would
+  follow the owner's recordings wherever they fall, but no timeline file carries it.
 - **The picture and the overlay are two tracks**, never one burned in: the overlay sits over the
   picture in Resolve, to be switched off or nudged. Both run on one camera, from the props.
 - **The camera fits a card by its width, its top in view, never past 0.85 of the 200 % capture**

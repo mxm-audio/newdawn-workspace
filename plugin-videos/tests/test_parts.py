@@ -178,5 +178,25 @@ class SnapshotTests(unittest.TestCase):
             snapshot.control(SNAP, "resonance")
 
 
+class DuckTests(unittest.TestCase):
+    def test_the_plugin_ducks_under_each_line_and_comes_back_after(self):
+        import resolve
+        keys = resolve.duck_keyframes([(2.0, 1.0), (10.0, 2.0)])
+        self.assertEqual(keys[0], (0, 0.0))
+        at = dict(keys)
+        down = resolve.frames(2.0)
+        self.assertEqual(at[down], resolve.DUCK_DB)                       # ducked as the line starts
+        self.assertEqual(at[resolve.frames(2.0 - resolve.DUCK_DOWN)], 0.0)  # level just before
+        self.assertEqual(at[resolve.frames(3.0 + resolve.DUCK_UP)], 0.0)    # back after it
+        self.assertEqual(at[resolve.frames(12.0)], resolve.DUCK_DB)       # the second line's end
+        frames_ = [f for f, _ in keys]
+        self.assertEqual(frames_, sorted(set(frames_)))
+
+    def test_lines_close_together_duck_once(self):
+        import resolve
+        self.assertEqual(len(resolve.duck_spans([(2.0, 1.0), (3.3, 1.0)])), 1)
+        self.assertEqual(len(resolve.duck_spans([(2.0, 1.0), (5.0, 1.0)])), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
