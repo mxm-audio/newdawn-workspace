@@ -63,7 +63,7 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
 - **The data folder is read, never written:** the take lists `~/.local/share/mxm/` before and
   after and fails if anything changed.
 - **The draft voice is for timing only; the owner's own voice is the video's** (the owner,
-  2026-12-01). Spoken lines time their beats (`timeline.load_voiced`), so a new line or the
+  2026-12-01). The draft speaks as Kokoro's `am_michael`, the owner's pick of six ("voice 3"). Spoken lines time their beats (`timeline.load_voiced`), so a new line or the
   owner's recording moves the timing and nothing else. Kokoro runs here, nothing leaves the
   machine; its model files are downloaded once into `$MXM_BUILD_ROOT/video/cache/kokoro/`.
 - **Look before reporting:** a take ends with `sheet.png`, one frame per action, printed as

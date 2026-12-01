@@ -139,7 +139,7 @@ def main():
     p = sub.add_parser("voice", help="draft voice lines (Kokoro): a script's, or --samples to choose a voice")
     p.add_argument("script", nargs="?")
     p.add_argument("--samples", action="store_true")
-    p.add_argument("--voice", help="a Kokoro voice; default the script's `voice:`, else af_heart")
+    p.add_argument("--voice", help="a Kokoro voice; default the script's `voice:`, else am_michael")
     p.set_defaults(run=cmd_voice)
     p = sub.add_parser("stage", help="the unseen stage takes play on: up for a stretch, then down")
     p.add_argument("what", choices=["up", "down", "status"])

@@ -33,7 +33,7 @@ import script as scripts  # noqa: E402
 
 MODEL = "kokoro-v1.0.onnx"
 VOICES = "voices-v1.0.bin"
-DEFAULT_VOICE = "af_heart"
+DEFAULT_VOICE = "am_michael"   # the owner's choice of the six samples, 2026-12-01 ("voice 3")
 # A few of Kokoro's English voices, American and British, women and men: the ones its card rates
 # best in each group.
 SAMPLE_VOICES = ["af_heart", "af_bella", "am_michael", "am_fenrir", "bf_emma", "bm_george"]

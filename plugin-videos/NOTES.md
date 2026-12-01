@@ -65,4 +65,4 @@ Spike scripts outside git, in `$MXM_BUILD_ROOT/video/p0/`.
   sha256 `7d5df8ec…3636a6c5`) and `voices-v1.0.bin` (28 MB, sha256 `bca610b8…1fbf7d`).
 - **Six samples** (af_heart, af_bella, am_michael, am_fenrir, bf_emma, bm_george), 7–9 s each,
   peaks −6 to −1 dB, in `$MXM_BUILD_ROOT/video/voice-samples/`; four threads, under a minute.
-
+- **The owner chose voice 3, `am_michael`** (American, a man), for every draft (2026-12-01).
