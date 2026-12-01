@@ -121,6 +121,34 @@ def cell_point(control: dict, cell=None):
     raise ValueError(f"{control['key']} has no cell {cell!r}: {options}")
 
 
+def rest_point(snap: dict, at, editor: "Editor", clearance: float = 8.0, reach: float = 260.0):
+    """The nearest spot (X pixels) to `at` with nothing under it: no control, widget or layout leaf
+    within `clearance` points, inside the editor. A pointer resting on a control brings up its
+    tooltip, and the videos have none (the owner, 2026-12-01: "move the pointer off, no
+    tooltips"). None when nothing within `reach` points is clear."""
+    rects = [c["rect"] for c in snap.get("controls") or []]
+    rects += [w["rect"] for w in snap.get("widgets") or []]
+    rects += [l["rect"] for l in snap.get("leaves") or []]
+    width, height = snap["window"]["width"], snap["window"]["height"]
+    px, py = (at[0] - editor.x) / editor.ppp, (at[1] - editor.y) / editor.ppp
+    best = None
+    step = 6.0
+    r = step
+    while r <= reach and best is None:
+        n = max(8, int(6.283 * r / step))
+        for i in range(n):
+            import math
+            x = px + r * math.cos(6.283 * i / n)
+            y = py + r * math.sin(6.283 * i / n)
+            if not (clearance <= x <= width - clearance and 40 <= y <= height - clearance):
+                continue
+            if all(x < q[0] - clearance or x > q[2] + clearance or y < q[1] - clearance or y > q[3] + clearance for q in rects):
+                best = (x, y)
+                break
+        r += step
+    return editor.pixel(best) if best else None
+
+
 def smoothstep(t: float) -> float:
     t = min(1.0, max(0.0, t))
     return t * t * (3.0 - 2.0 * t)

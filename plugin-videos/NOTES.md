@@ -105,6 +105,9 @@ Spike scripts outside git, in `$MXM_BUILD_ROOT/video/p0/`.
 - **A 102 s picture was killed at 8 GB** after about 6 minutes, where the 22 s trial peaked at
   5.3 GB: one Remotion process's memory grows with the frames it renders. Rendered in pieces of
   900 frames, each a fresh process, and joined with ffmpeg's concat, copying.
-- **Tooltips:** a pointer resting on a control after an action brings up its description (Saw's,
-  Cutoff from LFO's); whether the videos keep them is the owner's call.
-
+- **Tooltips:** a pointer resting on a control after an action brought up its description (Saw's,
+  Cutoff from LFO's). The owner ruled them out; the pointer now glides 40–85 points off to an empty
+  card margin, and the re-takes show none. The glide made each `listen` after it start 0.35 s
+  late and the action after that too, until a listen was made to end on the timeline.
+- **A take saw 51 files change in the data folder** while it ran: bucket-verb's presets, written by
+  another session. The take now watches its own plugins' folders alone.

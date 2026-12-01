@@ -78,10 +78,12 @@ def factory_preset(pid: str, name: str) -> Path:
     raise TakeFailed(f"no factory preset {name!r} for {pid} in {versions[-1]}")
 
 
-def data_listing() -> dict:
+def data_listing(pids: list) -> dict:
+    """The take's own plugins' data folders, file by file: other sessions write theirs meanwhile
+    (bucket-verb's presets during a take, 2026-12-01)."""
     data = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "mxm"
     out = {}
-    for p in data.rglob("*"):
+    for p in (q for pid in pids for q in (data / pid).rglob("*")):
         if p.is_file():
             st = p.stat()
             out[str(p)] = (st.st_size, int(st.st_mtime))
@@ -163,6 +165,9 @@ class Take:
         self.stalled = False
 
     # -- the log ----------------------------------------------------------------------------------
+
+    def pids(self) -> list:
+        return [plugin_id(n) for n in (self.name, self.source) if n]
 
     def say(self, text: str):
         self.log["notes"].append({"t": time.time(), "text": text})
@@ -500,6 +505,22 @@ class Take:
         return {"widget": "preset", "rect": button["rect"], "before": {"reading": before},
                 "after": {"reading": button_after.get("label", "")}}
 
+    POINTING = ("move", "drag", "click", "drag_at", "choose_preset", "show_card")
+
+    def rest(self, x, t0: float, timed):
+        """After a pointing action, unless the next one is about to start, the pointer glides off to
+        the nearest spot with nothing under it, so no tooltip comes up (the owner, 2026-12-01:
+        "move the pointer off, no tooltips")."""
+        if timed.action.verb not in self.POINTING:
+            return
+        later = [t for b in self.beats for t in b.actions if t.start > timed.start and t.action.verb in self.POINTING]
+        gap = (t0 + later[0].start - time.time()) if later else 99.0
+        if gap < 0.6:
+            return
+        spot = gestures.rest_point(snapshot.read(self.spots), x.at, self.editor)
+        if spot:
+            self.glide_to(x, spot, 0.35)
+
     @staticmethod
     def option(snap, label):
         """A selector's menu item named `label`, or its search field in a long list."""
@@ -611,7 +632,7 @@ class Take:
         from x11 import Display
         (self.out / "timeline.json").write_text(json.dumps(self.log["timeline"], indent=1))
         self.sandbox()
-        before = data_listing()
+        before = data_listing(self.pids())
         stage = Stage.attach(self.stage_folder, note=self.say)
         try:
             self.start_player(stage)
@@ -655,9 +676,13 @@ class Take:
                         if wait > 0:
                             time.sleep(wait)
                         started = time.time()
-                        entry = self.do(x, timed, started + timed.duration)
+                        # An action that only lets time pass ends on the timeline, not its own
+                        # start: it takes up any lateness (a glide off to rest before it).
+                        ends = due if timed.action.verb in ("listen", "wait") else started
+                        entry = self.do(x, timed, ends + timed.duration)
                         entry.update(start=round(started, 4), end=round(time.time(), 4), due=round(due, 4))
                         self.log["actions"].append(entry)
+                        self.rest(x, t0, timed)
                 end = t0 + timeline.total(self.beats)
                 if end > time.time():
                     time.sleep(end - time.time())
@@ -676,7 +701,7 @@ class Take:
         self.log.setdefault("audio", {})["max_db"] = loudest
         if any(a["verb"] in ("play", "note") for a in self.log["actions"]) and loudest < -60:
             self.fail(f"the recording is silent ({loudest} dB at its loudest) though the script plays")
-        after = data_listing()
+        after = data_listing(self.pids())
         changed = sorted(set(before.items()) ^ set(after.items()))
         if changed:
             self.fail(f"the take changed {len({c[0] for c in changed})} file(s) in the data folder: {changed[:3]}")

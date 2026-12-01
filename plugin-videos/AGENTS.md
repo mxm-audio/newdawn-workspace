@@ -62,6 +62,10 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   finds its control there, and every drag is checked there after, within two pixels of travel; a
   miss fails the take and names the script's line. A plugin locked on a kit older than mxm-kit
   1823bcb has no snapshot and cannot be filmed.
+- **No tooltips in a video: the pointer moves off after each action** (the owner, 2026-12-01:
+  "move the pointer off, no tooltips"). Unless the next pointing action is about to start, it
+  glides to the nearest spot with nothing under it (`gestures.rest_point`); a `listen` or `wait`
+  after it ends on the timeline, taking up the glide's time.
 - **A knob drag starts with a pickup** (`gestures.py`): the press, one 7-point jump the way it
   goes, then the stroke. egui counts no travel until a press has moved 6 points or been held
   0.8 s, so a smooth drag lost a distance that depended on its speed; the jump makes it start at
@@ -70,8 +74,9 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   8 GB scope in `heavy.slice`, the player a capped service there. It refuses to start with less
   than 18 GB available or a memory stall, reports other sessions' heavy jobs, and stops if the
   stall passes 20 on two checks running (the workspace's *Memory on Linux*).
-- **The data folder is read, never written:** the take lists `~/.local/share/mxm/` before and
-  after and fails if anything changed.
+- **The data folder is read, never written:** the take lists its own plugins' folders in
+  `~/.local/share/mxm/` before and after and fails if anything changed there (other sessions
+  write their plugins' folders meanwhile).
 - **The draft voice is for timing only; the owner's own voice is the video's** (the owner,
   2026-12-01). The draft speaks as Kokoro's `am_michael`, the owner's pick of six ("voice 3"). Spoken lines time their beats (`timeline.load_voiced`), so a new line or the
   owner's recording moves the timing and nothing else. Kokoro runs here, nothing leaves the
