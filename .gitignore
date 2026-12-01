@@ -32,7 +32,3 @@ __pycache__/
 
 # The Playwright MCP server's console logs and page snapshots: a tool's scratch.
 /.playwright-mcp/
-
-# The plugin videos' media: the owner's recordings and the finished videos, large and durable,
-# never in git.
-/plugin-videos/media/
