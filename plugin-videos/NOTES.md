@@ -55,3 +55,14 @@ Spike scripts outside git, in `$MXM_BUILD_ROOT/video/p0/`.
   `drag at` on a drawn surface. mono-01 and fx-delay at 200 % have none of these.
 - **The screen:** making and removing the output for each take flickered the owner's screen; the
   stage now goes up once for a stretch (AGENTS.md).
+
+## P3: the draft voice (2026-12-01)
+
+- **Kokoro-82M** (Apache-2.0) through **kokoro-onnx 0.6.1** (MIT), resolved with onnxruntime
+  1.32.0, phonemizer 3.6.0, espeakng-loader 0.2.4 and numpy 2.5.5; it needs Python below 3.14, so
+  uv runs it on its managed 3.12. The owner allowed the install (2026-12-01: "yes").
+- **Model files**, from kokoro-onnx's `model-files-v1.0` release: `kokoro-v1.0.onnx` (325 MB,
+  sha256 `7d5df8ec…3636a6c5`) and `voices-v1.0.bin` (28 MB, sha256 `bca610b8…1fbf7d`).
+- **Six samples** (af_heart, af_bella, am_michael, am_fenrir, bf_emma, bm_george), 7–9 s each,
+  peaks −6 to −1 dB, in `$MXM_BUILD_ROOT/video/voice-samples/`; four threads, under a minute.
+

@@ -142,13 +142,16 @@ class Take:
         self.meta = self.script.meta
         self.name = self.meta["plugin"]
         self.source = self.meta.get("source")
-        self.beats = timeline.build(self.script)
+        # The video's folder holds `voice/` beside `take/`: spoken lines time their beats.
+        self.voiced = timeline.load_voiced(Path(out).parent / "voice")
+        self.beats = timeline.build(self.script, self.voiced)
         self.spots = self.out / "spots" / f"{self.name}.json"
         self.settings = self.out / "sandbox" / "config" / "mxm-player" / "settings.json"
         self.log = {
             "script": str(Path(script_path).resolve()),
             "meta": self.meta,
             "timeline": timeline.as_json(self.beats),
+            "voiced": len(self.voiced),
             "actions": [],
             "pointer": [],
             "changes": [],

@@ -14,9 +14,13 @@ Linux only (Hyprland, Xwayland, XTEST, PipeWire, `systemd-run`), so it lives her
 
 ## Ownership
 
-- `video.py`: the command line (`timeline`, `stage up|down|status`, `capture`); `voice`, `render`
-  and `resolve` come with the plan's P3 and P4. Its dependencies are pinned in its header: run it
-  with `uv run plugin-videos/video.py …`.
+- `video.py`: the command line (`timeline`, `voice`, `stage up|down|status`, `capture`); `render`
+  and `resolve` come with the plan's P4. Its dependencies are pinned in its header: run it with
+  `uv run plugin-videos/video.py …`.
+- `voice.py`: the draft voice, Kokoro-82M through kokoro-onnx, in its own pinned environment (its
+  header), so a capture never loads onnxruntime: `samples` for choosing a voice, `script` for a
+  script's lines, each cached by a hash of model, voice, speed and text, with `voice.json`
+  giving each line's length.
 - `script.py`: the script format, read into beats (its docstring is the reference).
 - `timeline.py`: when each beat and action happens.
 - `stage.py`: the unseen stage: a headless output, a rootful Xwayland in it, a null sink.
@@ -58,13 +62,17 @@ paths a run needs are arguments or come from `MXM_BUILD_ROOT`.
   stall passes 20 on two checks running (the workspace's *Memory on Linux*).
 - **The data folder is read, never written:** the take lists `~/.local/share/mxm/` before and
   after and fails if anything changed.
+- **The draft voice is for timing only; the owner's own voice is the video's** (the owner,
+  2026-12-01). Spoken lines time their beats (`timeline.load_voiced`), so a new line or the
+  owner's recording moves the timing and nothing else. Kokoro runs here, nothing leaves the
+  machine; its model files are downloaded once into `$MXM_BUILD_ROOT/video/cache/kokoro/`.
 - **Look before reporting:** a take ends with `sheet.png`, one frame per action, printed as
   `LOOK:`; it also fails a take whose script plays but whose recording is silent.
 
 ## Work Guidance
 
-- A take's folder is `$MXM_BUILD_ROOT/video/<plugin>/<script>/take/`: `take.mkv`, `log.json`,
-  `timeline.json`, `sheet.png`, the sandbox. The owner's recordings and the finished videos go in
+- A video's folder is `$MXM_BUILD_ROOT/video/<plugin>/<script>/`: `voice/` (the draft lines and
+  `voice.json`) and `take/` (`take.mkv`, `log.json`, `timeline.json`, `sheet.png`, the sandbox). The owner's recordings and the finished videos go in
   `plugin-videos/media/`, which git ignores.
 - An effect's script names its `source:` instrument; pass both bundles with `--plugin` (default:
   the installed `~/.clap/<name>.clap`).

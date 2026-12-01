@@ -5,14 +5,15 @@
 """The plugin videos' tool (`plugin-videos/AGENTS.md`). Linux only.
 
     uv run plugin-videos/video.py timeline <script.md>
+    uv run plugin-videos/video.py voice --samples | voice <script.md> [--voice <name>]
     uv run plugin-videos/video.py stage up|down|status
     uv run plugin-videos/video.py capture <script.md> --player <dir> [--plugin <bundle>]… [--out <dir>]
 
 `timeline` prints when each beat and action happens, with no display. `stage up` makes the unseen
 stage for a working stretch and `stage down` removes it: **each flickers the owner's screen once,
 so tell them before either** (their ruling, 2026-12-01). `capture` plays the script on the real
-plugin on that stage and records it (`capture.py`). `voice`, `render` and `resolve` follow in the
-plan's P3 and P4.
+plugin on that stage and records it (`capture.py`). `voice` speaks a script's lines as a draft
+(`voice.py`), which then time its beats. `render` and `resolve` follow in the plan's P4.
 """
 import argparse
 import os
@@ -57,15 +58,40 @@ def cmd_stage(args):
             print(why)
 
 
+def video_folder(script_path: Path, plugin: str) -> Path:
+    return default_out(script_path, plugin).parent
+
+
 def cmd_timeline(args):
     s = scripts.load(args.script)
-    beats = timeline.build(s)
+    voiced = timeline.load_voiced(video_folder(Path(args.script), s.meta["plugin"]) / "voice")
+    beats = timeline.build(s, voiced)
+    print(f"{len(voiced)} line(s) spoken, the rest estimated from their words")
     for b in beats:
         head = f"{b.start:7.2f}  {b.duration:5.2f}s  "
         print(head + (f"> {b.beat.narration}" if b.beat.narration else "(no narration)") + f"   [{b.beat.section}]")
         for t in b.actions:
             print(f"{t.start:7.2f}  {t.duration:5.2f}s      - {t.action.text}")
     print(f"total {timeline.total(beats):.2f} s")
+
+
+def cmd_voice(args):
+    """`voice.py` in its own environment (Kokoro and onnxruntime, pinned in its header), in a
+    capped scope in heavy.slice."""
+    import capture
+    if (why := capture.memory_ok(cap_gb=4)) is not None:
+        raise SystemExit(f"not now: {why}")
+    if not args.samples and not args.script:
+        raise SystemExit("voice: a script, or --samples")
+    rest = ["samples"] if args.samples else ["script", str(Path(args.script).resolve())]
+    if args.voice:
+        rest += ["--voice", args.voice]
+    argv = [
+        "systemd-run", "--user", "--scope", "--quiet", "--slice=heavy.slice",
+        "-p", "MemoryMax=4G", "-p", "MemorySwapMax=0", "--",
+        "uv", "run", "--quiet", str(Path(__file__).resolve().parent / "voice.py"), *rest,
+    ]
+    raise SystemExit(subprocess.call(argv))
 
 
 def cmd_capture(args):
@@ -110,6 +136,11 @@ def main():
     p = sub.add_parser("timeline", help="when each beat and action happens")
     p.add_argument("script")
     p.set_defaults(run=cmd_timeline)
+    p = sub.add_parser("voice", help="draft voice lines (Kokoro): a script's, or --samples to choose a voice")
+    p.add_argument("script", nargs="?")
+    p.add_argument("--samples", action="store_true")
+    p.add_argument("--voice", help="a Kokoro voice; default the script's `voice:`, else af_heart")
+    p.set_defaults(run=cmd_voice)
     p = sub.add_parser("stage", help="the unseen stage takes play on: up for a stretch, then down")
     p.add_argument("what", choices=["up", "down", "status"])
     p.set_defaults(run=cmd_stage)

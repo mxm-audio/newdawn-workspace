@@ -38,6 +38,17 @@ class TimedBeat:
     actions: list
 
 
+def load_voiced(folder) -> dict:
+    """Each spoken line's length, from `voice.py script`'s `voice.json` in `folder`, by its text;
+    empty while no line is spoken."""
+    import json
+    from pathlib import Path
+    path = Path(folder) / "voice.json"
+    if not path.exists():
+        return {}
+    return {line["text"]: line["seconds"] for line in json.loads(path.read_text())["lines"]}
+
+
 def narration_seconds(text: str, voiced: dict | None = None) -> float:
     if not text:
         return 0.0
