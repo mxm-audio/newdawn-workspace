@@ -250,19 +250,26 @@ folder, and its docs must not send a contributor here.
 
 ## Memory on Linux
 
-- **Start every heavy job in its own memory-capped scope** (the owner, 2026-11-30): renders, fits,
-  simulations, process pools and `cargo` release builds run as
-  `systemd-run --user --scope --quiet -p MemoryMax=16G -p MemorySwapMax=0 -- <command>`, the cap
-  sized to the job and at most 20G. A job started bare runs in the terminal (herdr) that holds every
-  session, and systemd-oomd kills that whole group under memory pressure: on 2026-11-30 a nylon
-  render (9 workers, about 16G), a guitar3d run (`--jobs 6`, 4 BLAS threads each) and a release
-  build at once took herdr and every agent down. In its own scope, a job over its cap is the only
-  thing killed (exit 137).
-- **Before starting one, check `free -g` and `pgrep -af 'render_nylon|run_takes|guitar-sim|xtask|rustc'`.**
-  Start only when *available* is at least the cap plus 10G, and run one heavy job at a time across
-  all sessions. About 30G is always in use (the Windows VM, the browser, Blender, the sessions).
-- **`--jobs` 4 or fewer, `OPENBLAS_NUM_THREADS=1` inside process pools, and stop your own job when
-  *available* falls under 10G.** Large outputs go to disk, never `/tmp`, which is RAM.
+- **Start every heavy job in its own memory-capped unit in `heavy.slice`** (the owner, 2026-11-30
+  and 2026-12-01): renders, fits, simulations, process pools and `cargo` release builds run as
+  `systemd-run --user --scope --quiet --slice=heavy.slice -p MemoryMax=16G -p MemorySwapMax=0 -- <command>`
+  (`--unit=<name>` for a service), the cap sized to the job and at most 20G. systemd-oomd watches
+  `heavy.slice` (`~/.config/systemd/user/heavy.slice`) and kills the job there when its memory
+  stall passes 50 % for 20 s. Anywhere else the job sits in `app.slice` beside the terminal (herdr)
+  that holds every session, and oomd kills the slice's largest reclaimer, herdr: on 2026-11-30 for
+  the memory bare batches took, on 2026-12-01 for a capped render's own stalls (its cap never
+  reached, the slice's pressure at 77 %). **A cap alone does not keep herdr alive.**
+- **Before starting one, check `free -g`, `/proc/pressure/memory` and
+  `pgrep -af 'render_nylon|run_takes|guitar-sim|xtask|rustc'`.** Start only when *available* is at
+  least the cap plus 10G and the memory stall (`some avg10`) is near 0, and run one heavy job at a
+  time across all sessions. About 30G is always in use (the Windows VM, the browser, Blender, the
+  sessions).
+- **Stop your own job on stall time, not `free`**: when `/proc/pressure/memory` `some avg10` passes
+  about 20 on two checks running, or *available* falls under 10G (*available* counts page cache
+  being thrown out and read again, and stayed over 10G through the 2026-12-01 kill). `--jobs` 4 or
+  fewer, 2 beside working agents; `OPENBLAS_NUM_THREADS=1` and `NUMPY_MADVISE_HUGEPAGE=0` inside
+  Python pools (numpy asks for huge pages on big arrays, and with THP defrag at `madvise` every
+  fault on them compacts memory first). Large outputs go to disk, never `/tmp`, which is RAM.
 
 ## Child DOX Index
 
