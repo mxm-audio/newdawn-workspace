@@ -169,24 +169,28 @@ folder, and its docs must not send a contributor here.
 - **One listening page for comparing sounds; don't invent a new one** (the owner, 2026-11-13: "Why
   do you invent a new layout for every new html page where I compare sounds. You already have a
   good template with spectograms and everythong"). Any HTML page where the owner compares sounds
-  (recordings against models, run against run) is mxm-twf-synth's `tools/page.py` and
-  `page.html`: aligned at the onset, one gain per take, and the four pictures of each sound
-  (onset, cycles, whole note, spectrogram with the difference) from mxm-drum-machine's `ab_plot.py`.
-  Run it, or extend that template if a page needs something it lacks. Build a different layout
-  only for a good reason, and tell the owner the reason first.
-- **Look before reporting** (the owner, 2026-11-09: "this kind of visual display of the sounds is
-  really helping you ... make it a canonical part of your process", and "I expect we will be
-  building a lot of instruments this way"). Whatever renders or measures a set of sounds (models
-  against their recordings, an effect's output against its input) ends by drawing the set with
-  mxm-tools' `sheets/sheets.py`: every sound beside its siblings, sized for an agent to read whole,
-  a pitch check, and the sounds furthest from their siblings framed. Look at every sheet before
-  anything about the set reaches the owner: **what one sound has and its siblings do not is suspect
-  until explained**; a number the listener ranks low can hide it (the marimba's first sheets found
-  nine models 5–15 cents off pitch). A tool prints each picture as `LOOK: <path>`; the hook
-  `~/.claude/hooks/look_before_reporting.py` puts the unread ones in the agent's context and holds
-  the turn's end once until each is read. A model built from recordings is measured against them
-  too, with mxm-twf-synth's `tools/measure.py`, its report listed and held the same way (the owner,
-  2026-11-21: "Make sure that the tool gets used and not forgotten").
+  (recordings against models, run against run) is `tools/mxm-tools/page/page.py` and `page.html`
+  (forwarded from mxm-twf-synth's `tools/page.py`): aligned at the onset, one gain per take, the
+  four pictures from mxm-drum-machine's `ab_plot.py`, the `audit.json` pre-page gate & banner, and
+  one-click owner fault tags. Run it, or extend that template if a page needs something it lacks.
+  Build a different layout only for a good reason, and tell the owner the reason first.
+- **Audit and look before reporting; close every blind spot** (the owner, 2026-11-09, 2026-11-21,
+  and 2026-12-02). Whatever renders or measures a set of sounds runs:
+  1. **Tier-1 canary first** (6–10 takes across low/mid/high and soft/loud) with `tools/mxm-tools/audit/audit.py`
+     (8 universal detectors: attack punch & HF burst, 6×5 band-time map, off-harmonic buzz/texture
+     & nasality, swell/decay, cross-velocity contrast, register breakdown, pitch 2–6, and
+     `owner_notes.tsv` regression checks) and auto-zoomed top faults (`--zooms 3`); iterate on the
+     canary until `BLOCK` faults are cleared before rendering a full set.
+  2. **Tier-2 real-play smoke** (`tools/mxm-tools/audit/play_smoke.py`) on rendered plugin presets
+     before asking the owner to play a plugin in a DAW.
+  3. **Tier-3 full set**: `audit.py`, contact sheets (`tools/mxm-tools/sheets/sheets.py`, including
+     `attack-wave` and `vel-diff`), optional blinded A/B strips (`audit/ab_strip.py`), and `page.py`
+     (which **refuses** to publish while `audit.json` is `BLOCK` unless `--allow-faults "<reason>"`
+     is passed). Every `LOOK: <path>` (`audit.md`, `fault-zooms/*.png`, sheets, `measure.md`) is
+     read before anything reaches the owner (`~/.claude/hooks/look_before_reporting.py`).
+  4. **The Iron Rule**: whenever the owner reports an audible fault that `audit.py` did not flag on
+     that run, add or calibrate the detector in `tools/mxm-tools/audit/audit.py` (with a synthetic
+     test) and add a row to the instrument's `owner_notes.tsv` **before** changing the model.
 - **One keyboard language, newDAWn's, in the DAW and every MXM editor** (the owner, 2026-10-06 to
   2026-10-08). The editors read it through mxm-kit's cursor (`mxm_ui::navigation`, engine
   `mxm-keys`), and **one keymap file**: the keymap in use is the one chosen in the folder they all
