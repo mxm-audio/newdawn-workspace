@@ -1,0 +1,24 @@
+[package]
+name         = "mxm-check-source"
+version      = "0.1.0"
+edition      = "2024"
+publish      = false
+rust-version = "1.87"
+license      = "MIT"
+description  = "The platform check's own sound source, what feeds every effect case: a plugin of no product"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+clack-plugin = "=0.1.1"
+clack-extensions = { version = "=0.1.1", default-features = false, features = [
+    "clack-plugin", "audio-ports", "note-ports",
+    "state",                    # MXM Player's export renders a second instance from the live state
+] }
+
+[profile.release]
+strip = "symbols"
+
+# Its own workspace: nothing else in the folder builds with it.
+[workspace]

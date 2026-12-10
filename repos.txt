@@ -1,0 +1,50 @@
+# Every repository in this workspace: <folder> <clone URL> <public|private>. `python ws.py clone`
+# clones the missing ones (private ones are skipped for anyone without access). Nothing is released
+# before version 1.0, and the only tags are a release's (the owner, 2026-10-06 and 2026-10-25).
+newdawn https://github.com/maxmcorp/newDAWn.git private  # private until it is ready (the owner, 2026-10-06)
+kit/egui-baseview https://github.com/mxm-audio/egui-baseview.git public
+kit/baseview https://github.com/mxm-audio/baseview.git public
+kit/mxm-kit https://github.com/mxm-audio/mxm-kit.git public
+kit/nice-plug https://github.com/mxm-audio/nice-plug.git public
+kit/nice-plug-egui https://github.com/mxm-audio/nice-plug-egui.git public
+libs/mxm-macro-osc https://github.com/mxm-audio/mxm-macro-osc.git public  # the Plaits port, bit for bit (the owner, 2026-11-05)
+libs/mxm-modal-voice https://github.com/mxm-audio/mxm-modal-voice.git public  # the Elements port, bit for bit (the owner, 2026-11-05)
+libs/mxm-twf-voice https://github.com/mxm-audio/mxm-twf-voice.git public  # the TWF voice of mxm-model-drums (the owner, 2026-11-09); public with it (2026-11-22)
+player/mxm-player https://github.com/mxm-audio/mxm-player.git public
+format/tutti https://github.com/mxm-audio/tutti.git public  # the open audio project format (the owner, 2026-10-20)
+instruments/mxm-creative-sampler https://github.com/mxm-audio/mxm-creative-sampler.git public
+instruments/mxm-chaos-drums https://github.com/mxm-audio/mxm-chaos-drums.git public  # public once out to the beta testers (the owner, 2026-11-22)
+instruments/mxm-drum-machine https://github.com/mxm-audio/mxm-drum-machine.git public
+instruments/mxm-modal-synth https://github.com/mxm-audio/mxm-modal-synth.git public  # public (the owner, 2026-11-05: "publish this synth too")
+instruments/mxm-model-drums https://github.com/mxm-audio/mxm-model-drums.git public  # public once out to the beta testers (the owner, 2026-11-22)
+instruments/mxm-mono-00 https://github.com/mxm-audio/mxm-mono-00.git public
+instruments/mxm-mono-01 https://github.com/mxm-audio/mxm-mono-01.git public
+instruments/mxm-mono-02 https://github.com/mxm-audio/mxm-mono-02.git public
+instruments/mxm-mono-03 https://github.com/mxm-audio/mxm-mono-03.git public
+instruments/mxm-mono-08 https://github.com/mxm-audio/mxm-mono-08.git public
+instruments/mxm-mono-pr1 https://github.com/mxm-audio/mxm-mono-pr1.git public
+instruments/mxm-para-07 https://github.com/mxm-audio/mxm-para-07.git public
+instruments/mxm-poly-06 https://github.com/mxm-audio/mxm-poly-06.git public
+instruments/mxm-thanks-eg https://github.com/mxm-audio/mxm-thanks-eg.git public  # public once out to the beta testers (the owner, 2026-11-22)
+instruments/mxm-twf-synth https://github.com/mxm-audio/mxm-twf-synth.git private  # struck and plucked instruments on TWF; private until it is ready (the owner, 2026-11-09: "mxm-twf-synth is the name")
+instruments/mxm-physical-strings https://github.com/mxm-audio/mxm-physical-strings.git private  # a physically modelled string, plucked first; private until it is ready (the owner, 2026-11-23: "mxm-physical-strings", "yes to all decisions, go ahead")
+instruments/mxm-multisampler https://github.com/mxm-audio/mxm-multisampler.git private  # a sampler for multisampled instruments, its libraries rendered from modelled instruments; private until it is ready (the owner, 2026-11-29: "yes, this is a new product. mxm-multisampler")
+effects/mxm-bucket-delay https://github.com/mxm-audio/mxm-bucket-delay.git public
+effects/mxm-chorus-06 https://github.com/mxm-audio/mxm-chorus-06.git public
+effects/mxm-classic-verb https://github.com/mxm-audio/mxm-classic-verb.git public
+effects/mxm-folded-spring https://github.com/mxm-audio/mxm-folded-spring.git public
+effects/mxm-fx-bucket-verb https://github.com/mxm-audio/mxm-fx-bucket-verb.git public  # an experimental reverb made of two of mxm-bucket-delay's chips (the owner, 2026-11-25: "yes to all rulings, go ahead"); public since 2026-11-28 ("make it a public part of the collection"); out to the beta testers since 2026-12-01
+effects/mxm-fx-convolution https://github.com/mxm-audio/mxm-fx-convolution.git public
+effects/mxm-fx-curve https://github.com/mxm-audio/mxm-fx-curve.git public
+effects/mxm-fx-delay https://github.com/mxm-audio/mxm-fx-delay.git public
+effects/mxm-fx-eq-n https://github.com/mxm-audio/mxm-fx-eq-n.git public
+effects/mxm-fx-oldify https://github.com/mxm-audio/mxm-fx-oldify.git public
+effects/mxm-fx-pitch https://github.com/mxm-audio/mxm-fx-pitch.git private  # newDAWn's Pitch correction as a CLAP and VST3, Studio through ARA; private until it is ready, as it takes newDAWn's private crates (the owner, 2026-11-23: "Now lets implement it as a standalone plugin too. With ARA support for the studio mode.")
+effects/mxm-grain-fx https://github.com/mxm-audio/mxm-grain-fx.git public
+effects/mxm-shimmer https://github.com/mxm-audio/mxm-shimmer.git public
+tools/mxm-tools https://github.com/mxm-audio/mxm-tools.git public
+apps/mxm-tracker https://github.com/mxm-audio/mxm-tracker.git private  # the web tracker, private until it is ready (the owner, 2026-10-21)
+apps/mxm-tutti-converter https://github.com/mxm-audio/mxm-tutti-converter.git private  # the tutti converter, private until it is ready (the owner, 2026-11-03)
+apps/mxm-portal https://github.com/mxm-audio/mxm-portal.git private  # the portal, private for good (the owner, 2026-11-17: "It is the paid part of the project")
+apps/mxm-vocal-coach https://github.com/mxm-audio/mxm-vocal-coach.git private  # the singing teacher, private until it is ready (the owner, 2026-11-16)
+ops https://github.com/mxm-audio/newdawn-ops private  # the owner's private tooling, never public
