@@ -267,7 +267,8 @@ folder, and its docs must not send a contributor here.
 - **Stop your own job on stall time, not `free`**: when `/proc/pressure/memory` `some avg10` passes
   about 20 on two checks running, or *available* falls under 10G (*available* counts page cache
   being thrown out and read again, and stayed over 10G through the 2026-12-01 kill). `--jobs` 4 or
-  fewer, 2 beside working agents; `OPENBLAS_NUM_THREADS=1` and `NUMPY_MADVISE_HUGEPAGE=0` inside
+  fewer, 2 beside working agents, a limit for memory: workers measured small may be more within the job's cap (the owner,
+  2026-12-15: "THe limit on workers was because of memory pressure"; the piano's runs take 8); `OPENBLAS_NUM_THREADS=1` and `NUMPY_MADVISE_HUGEPAGE=0` inside
   Python pools (numpy asks for huge pages on big arrays, and with THP defrag at `madvise` every
   fault on them compacts memory first). Large outputs go to disk, never `/tmp`, which is RAM.
 
